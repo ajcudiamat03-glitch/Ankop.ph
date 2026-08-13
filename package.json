@@ -1,0 +1,24 @@
+{
+  "name": "ankop-ph",
+  "version": "1.0.0",
+  "description": "Ankop - local Philippine marketplace web application (Login, Register, Dashboard, Cart, Checkout, Seller Shop Manager).",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "seed": "node scripts/seed_dummy_accounts.js",
+    "seed:test": "node scripts/create_test_user.js",
+    "seed:seller": "node scripts/create_seller_account.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^2.2.0",
+    "mysql2": "^3.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

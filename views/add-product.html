@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New Product Drop — Ankop Seller Studio</title>
+  <meta name="description"
+    content="Add a new Philippine clothing drop or apparel item to your Ankop store. Manage pricing, inventory, variations, shipping, and attributes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* ---------------------------------------------------------
+       Add Product Seller Studio Specific Styling
+       --------------------------------------------------------- */
+    .ap-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 140px;
+    }
+
+    .ap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      background: var(--surface-dark);
+      color: #EDE6D6;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ap-header h1 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin: 0 0 4px;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ap-header p {
+      margin: 0;
+      font-size: 13.5px;
+      color: rgba(237, 230, 214, 0.7);
+    }
+
+    .ap-seller-badge {
+      background: var(--terracotta);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Layout Grid */
+    .ap-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .ap-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Panels */
+    .ap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .ap-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .ap-card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      margin: 0 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink);
+    }
+
+    .ap-card-title span.step-num {
+      background: var(--indigo-light);
+      color: var(--indigo);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+    }
+
+    /* Form Fields */
+    .ap-form-group {
+      margin-bottom: 18px;
+    }
+
+    .ap-form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .ap-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .ap-label span.req {
+      color: var(--red);
+      margin-left: 2px;
+    }
+
+    .ap-label span.hint {
+      font-weight: 400;
+      color: var(--ink-soft);
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .ap-input,
+    .ap-select,
+    .ap-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #FAFAFA;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .ap-input:focus,
+    .ap-select:focus,
+    .ap-textarea:focus {
+      outline: none;
+      background: #FFF;
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 107, 67, 0.15);
+    }
+
+    .ap-input.error,
+    .ap-select.error,
+    .ap-textarea.error {
+      border-color: var(--red);
+      background: rgba(180, 80, 59, 0.04);
+    }
+
+    .ap-error-msg {
+      font-size: 11.5px;
+      color: var(--red);
+      font-weight: 600;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .ap-error-msg.visible {
+      display: block;
+    }
+
+    .ap-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ap-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+
+      .ap-row-2,
+      .ap-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Image Drop Zone */
+    .ap-dropzone {
+      border: 2px dashed var(--border-strong);
+      background: var(--surface-alt);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ap-dropzone.dragover,
+    .ap-dropzone:hover {
+      border-color: var(--terracotta);
+      background: rgba(217, 107, 67, 0.05);
+    }
+
+    .ap-dropzone-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .ap-dropzone p {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ap-dropzone span {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Image Preview Grid */
+    .ap-img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .ap-img-card {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--surface-dark);
+    }
+
+    .ap-img-card img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ap-img-card.main-thumb {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 2px var(--terracotta);
+    }
+
+    .ap-img-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: var(--terracotta);
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+
+    .ap-img-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(28, 25, 18, 0.75);
+      color: #FFF;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: background 0.2s;
+    }
+
+    .ap-img-remove:hover {
+      background: var(--red);
+    }
+
+    /* Tag Chip Input */
+    .ap-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #FAFAFA;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 42px;
+      align-items: center;
+    }
+
+    .ap-tags-wrap:focus-within {
+      background: #FFF;
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 107, 67, 0.15);
+    }
+
+    .ap-tag-chip {
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ap-tag-chip button {
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .ap-tags-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-body);
+      font-size: 13px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    /* Variation Matrix Table */
+    .ap-var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 12px;
+    }
+
+    .ap-var-table th,
+    .ap-var-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ap-var-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ap-var-table input {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    /* Bulk Pricing Rows */
+    .ap-bulk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* Sticky Bottom Bar */
+    .ap-sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--surface-dark);
+      border-top: 1px solid rgba(237, 230, 214, 0.15);
+      padding: 14px 24px;
+      box-shadow: 0 -8px 24px rgba(28, 25, 18, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ap-sticky-info {
+      color: #EDE6D6;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ap-sticky-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ap-btn-draft {
+      background: transparent;
+      border: 1.5px solid var(--border-strong);
+      color: #EDE6D6;
+      padding: 10px 20px;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .ap-btn-draft:hover {
+      background: rgba(237, 230, 214, 0.1);
+      border-color: #EDE6D6;
+    }
+
+    .ap-btn-submit {
+      background: var(--terracotta);
+      border: none;
+      color: #FFF;
+      padding: 10px 24px;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(217, 107, 67, 0.4);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .ap-btn-submit:hover {
+      background: var(--terracotta-hover);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+
+      <div class="shp-search">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Search seller studio, products, orders…">
+      </div>
+
+      <button class="shp-icon-btn" title="Wishlist" onclick="navigateProtected('wishlist.html', 'Wishlist')">
+        ♡<span class="count" id="wish-count">0</span>
+      </button>
+
+      <button class="shp-avatar-btn" title="Profile Menu"
+        onclick="document.getElementById('profilePanel').style.display = document.getElementById('profilePanel').style.display === 'block' ? 'none' : 'block'">
+        <span id="greeting-name-avatar">S</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Dropdown Menu Panel -->
+  <div class="shp-profile-panel" id="profilePanel" style="display:none;">
+    <div class="who">
+      <div class="initials" id="panel-initials">S</div>
+      <div>
+        <div class="name" style="display:flex; align-items:center;">
+          <span id="greeting-name">Seller Studio</span>
+          <span class="role-badge seller" id="role-badge">SELLER</span>
+        </div>
+        <div class="role" id="panel-store-name">Highminds Streetwear</div>
+      </div>
+    </div>
+    <div class="shp-profile-menu">
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'My Profile')">👤 My profile</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('my-orders.html', 'My Orders')">📦 My orders</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('wishlist.html', 'Wishlist')">♥ Wishlist</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'Account Settings')">⚙ Account
+        Settings</a>
+      <a href="javascript:void(0)" id="logout-btn" onclick="confirmLogout()" style="color:var(--red);">🚪 Log out</a>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="ap-container">
+
+    <!-- Seller Header Banner -->
+    <div class="ap-header">
+      <div>
+        <h1>
+          <span>👕 Add New Product Drop</span>
+          <span class="ap-seller-badge" id="seller-mode-tag">SELLER MODE</span>
+        </h1>
+        <p id="seller-welcome-msg">Create a fresh clothing drop for your store. Items will be submitted for admin review
+          before publishing.</p>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px; color:rgba(237,230,214,0.6);">Active Seller Store</div>
+        <div style="font-size:15px; font-weight:800; color:#D96B43;" id="active-store-label">Highminds PH</div>
+      </div>
+    </div>
+
+    <!-- Multi-Section Form -->
+    <form id="add-product-form" novalidate>
+      <div class="ap-grid">
+
+        <!-- Left Column: Primary Product Content -->
+        <div class="ap-col-left">
+
+          <!-- Section 1: Basic Info -->
+          <div class="ap-card">
+            <div class="ap-card-title">
+              <span>Basic Drop Details</span>
+              <span class="step-num">Step 1</span>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-title">Product Name / Drop Title <span class="req">*</span></label>
+              <input type="text" id="prod-title" class="ap-input"
+                placeholder="e.g. Vintage Heavyweight Oversized Hoodie — Washed Charcoal" required>
+              <div class="ap-error-msg" id="err-prod-title">Product title is required (min 5 characters).</div>
+            </div>
+
+            <div class="ap-row-2">
+              <div class="ap-form-group">
+                <label class="ap-label" for="prod-category">Category <span class="req">*</span></label>
+                <select id="prod-category" class="ap-select" required>
+                  <option value="">Select Category...</option>
+                  <option value="tops-tees">Tops & Tees › Hoodies & Sweatshirts</option>
+                  <option value="tops-tees">Tops & Tees › Graphic Streetwear Tees</option>
+                  <option value="outerwear-hoodies">Outerwear & Hoodies › Denim Jackets</option>
+                  <option value="pants-denim">Pants & Denim › Cargo Trousers</option>
+                  <option value="pants-denim">Pants & Denim › Selvedge Denim</option>
+                  <option value="dresses-skirts">Dresses & Skirts › Casual Linen Dresses</option>
+                  <option value="filipiniana-fusion">Filipiniana & Fusion › Modern Linen Barong</option>
+                  <option value="activewear-basics">Activewear & Basics › Everyday Essentials</option>
+                </select>
+                <div class="ap-error-msg" id="err-prod-category">Please select a category.</div>
+              </div>
+
+              <div class="ap-form-group">
+                <label class="ap-label" for="prod-brand">Brand <span class="hint">(Prefilled from store)</span></label>
+                <select id="prod-brand" class="ap-select">
+                  <option value="Highminds Streetwear">Highminds Streetwear</option>
+                  <option value="Solstice Apparel Co.">Solstice Apparel Co.</option>
+                  <option value="Studio Tailored Manila">Studio Tailored Manila</option>
+                  <option value="Kultura Linen Wear">Kultura Linen Wear</option>
+                  <option value="Vanguard Denim">Vanguard Denim</option>
+                  <option value="Aura Studio PH">Aura Studio PH</option>
+                  <option value="No brand">Independent / No brand</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-desc">Description & Fabric Specs <span class="hint">(Bullet points
+                  supported)</span></label>
+              <textarea id="prod-desc" class="ap-textarea" rows="5"
+                placeholder="• 100% 400GSM French Terry Cotton&#10;• Pre-shrunk vintage wash fabric&#10;• Double-needle stitching throughout&#10;• Crafted locally in Marikina, Manila"></textarea>
+            </div>
+
+            <!-- Image Upload Section -->
+            <div class="ap-form-group">
+              <label class="ap-label">Product Images <span class="req">*</span> <span class="hint">(Upload 1 to 9
+                  photos, first image is Main Thumbnail)</span></label>
+
+              <div class="ap-dropzone" id="img-dropzone">
+                <div class="ap-dropzone-icon">📸</div>
+                <p>Drag & drop product images here, or <strong style="color:var(--terracotta);">browse files</strong>
+                </p>
+                <span>Supports JPG, PNG, WEBP (Max 5MB each)</span>
+                <input type="file" id="img-file-input" multiple accept="image/*" style="display:none;">
+              </div>
+
+              <div class="ap-img-grid" id="img-preview-grid"></div>
+              <div class="ap-error-msg" id="err-prod-images">Please upload at least 1 product image.</div>
+            </div>
+
+            <!-- Optional Video Clip -->
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-video">Product Video Showcase <span class="hint">(Optional video URL or
+                  short clip link)</span></label>
+              <input type="url" id="prod-video" class="ap-input"
+                placeholder="https://cdn.ankop.ph/videos/sample-drop.mp4">
+            </div>
+          </div>
+
+          <!-- Section 2: Variations Generator -->
+          <div class="ap-card">
+            <div class="ap-card-title">
+              <span>Variations & SKUs</span>
+              <span class="step-num">Step 2</span>
+            </div>
+            <p style="font-size:13px; color:var(--ink-soft); margin:0 0 14px;">Add product options like Sizes, Colors,
+              or Materials to generate a variant matrix.</p>
+
+            <div class="ap-row-2">
+              <div class="ap-form-group">
+                <label class="ap-label">Sizes <span class="hint">(Comma-separated)</span></label>
+                <input type="text" id="var-sizes" class="ap-input" placeholder="S, M, L, XL, XXL" value="S, M, L, XL">
+              </div>
+              <div class="ap-form-group">
+                <label class="ap-label">Colors <span class="hint">(Comma-separated)</span></label>
+                <input type="text" id="var-colors" class="ap-input" placeholder="Washed Black, Vintage Cream"
+                  value="Washed Black, Cream">
+              </div>
+            </div>
+
+            <button type="button" class="shp-secondary-btn" id="btn-gen-matrix"
+              style="padding:8px 16px; font-size:12.5px; margin-bottom:14px;">
+              ⚡ Generate Variant Combination Matrix
+            </button>
+
+            <!-- Generated Variant Table -->
+            <div id="variant-matrix-wrapper" style="overflow-x:auto;">
+              <table class="ap-var-table" id="variant-table">
+                <thead>
+                  <tr>
+                    <th>Variant</th>
+                    <th>Price (₱)</th>
+                    <th>Stock</th>
+                    <th>SKU</th>
+                  </tr>
+                </thead>
+                <tbody id="variant-tbody">
+                  <!-- Generated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+            <div style="font-size:12px; color:var(--ink-soft); margin-top:8px;" id="variant-count-label">Total SKUs: 8
+              variants</div>
+          </div>
+
+          <!-- Section 3: Shipping & Logistics -->
+          <div class="ap-card">
+            <div class="ap-card-title">
+              <span>Shipping & Package Details</span>
+              <span class="step-num">Step 3</span>
+            </div>
+
+            <div class="ap-row-2">
+              <div class="ap-form-group">
+                <label class="ap-label" for="ship-weight">Package Weight (kg) <span class="req">*</span></label>
+                <input type="number" id="ship-weight" class="ap-input" step="0.1" min="0.1" placeholder="0.6"
+                  value="0.6" required>
+              </div>
+
+              <div class="ap-form-group">
+                <label class="ap-label">Dimensions (L × W × H in cm)</label>
+                <div class="ap-row-3">
+                  <input type="number" id="ship-dim-l" class="ap-input" placeholder="L" value="30">
+                  <input type="number" id="ship-dim-w" class="ap-input" placeholder="W" value="25">
+                  <input type="number" id="ship-dim-h" class="ap-input" placeholder="H" value="5">
+                </div>
+              </div>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label">Shipping Option</label>
+              <div style="display:flex; gap:16px; margin-top:6px; flex-wrap:wrap;">
+                <label style="font-size:13px; cursor:pointer;">
+                  <input type="radio" name="ship-option" value="free" checked> Free Nationwide Shipping
+                </label>
+                <label style="font-size:13px; cursor:pointer;">
+                  <input type="radio" name="ship-option" value="flat"> Flat Shipping Rate
+                </label>
+                <label style="font-size:13px; cursor:pointer;">
+                  <input type="radio" name="ship-option" value="courier"> Seller-paid Courier (COD)
+                </label>
+              </div>
+            </div>
+
+            <div class="ap-form-group" id="flat-rate-group" style="display:none;">
+              <label class="ap-label" for="ship-flat-rate">Flat Shipping Amount (₱)</label>
+              <input type="number" id="ship-flat-rate" class="ap-input" placeholder="85.00" value="85.00">
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="ship-handling">Handling & Processing Time</label>
+              <select id="ship-handling" class="ap-select">
+                <option value="1-2-days">1 – 2 Business Days (Same-day dropoff)</option>
+                <option value="3-5-days">3 – 5 Business Days (Standard order dispatch)</option>
+                <option value="preorder">Pre-Order (7 – 14 Days handling)</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Pricing, Attributes, Visibility & SEO -->
+        <div class="ap-col-right">
+
+          <!-- Pricing & Inventory Card -->
+          <div class="ap-card">
+            <div class="ap-card-title">Pricing & Inventory</div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-price">Regular Base Price (₱) <span class="req">*</span></label>
+              <input type="number" id="prod-price" class="ap-input" step="1" min="1" placeholder="1450" required>
+              <div class="ap-error-msg" id="err-prod-price">Please enter a valid price greater than 0.</div>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-orig-price">Original / Compare-at Price (₱) <span class="hint">(Optional
+                  discount anchor)</span></label>
+              <input type="number" id="prod-orig-price" class="ap-input" step="1" min="1" placeholder="1850">
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-stock">Total Stock Quantity <span class="req">*</span></label>
+              <input type="number" id="prod-stock" class="ap-input" min="0" placeholder="50" value="50" required>
+              <div class="ap-error-msg" id="err-prod-stock">Please enter stock quantity.</div>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-sku">Master SKU <span class="hint">(Auto-generated)</span></label>
+              <input type="text" id="prod-sku" class="ap-input" placeholder="ANK-HD-8842">
+            </div>
+
+            <!-- Wholesale Pricing Rows -->
+            <div class="ap-form-group">
+              <label class="ap-label">Wholesale / Bulk Pricing <span class="hint">(Optional)</span></label>
+              <div id="bulk-pricing-container"></div>
+              <button type="button" class="shp-secondary-btn" id="btn-add-bulk"
+                style="padding:4px 10px; font-size:11.5px; margin-top:6px;">
+                + Add Bulk Tier
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Attributes Card -->
+          <div class="ap-card">
+            <div class="ap-card-title">Category Attributes</div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="attr-material">Fabric Material</label>
+              <select id="attr-material" class="ap-select">
+                <option value="100% French Terry Cotton">100% French Terry Cotton</option>
+                <option value="Heavyweight Cotton Blend">Heavyweight Cotton Blend</option>
+                <option value="Pure Philippine Linen">Pure Philippine Linen</option>
+                <option value="Raw Selvedge Denim">Raw Selvedge Denim</option>
+                <option value="Rayon / Viscose Blend">Rayon / Viscose Blend</option>
+              </select>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="attr-fit">Fit Type</label>
+              <select id="attr-fit" class="ap-select">
+                <option value="Oversized Fit">Oversized Boxy Fit</option>
+                <option value="Regular Standard Fit">Regular Standard Fit</option>
+                <option value="Slim Tailored Fit">Slim Tailored Fit</option>
+                <option value="Relaxed Drop Shoulder">Relaxed Drop Shoulder</option>
+              </select>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="attr-gender">Gender / Age Target</label>
+              <select id="attr-gender" class="ap-select">
+                <option value="Unisex">Unisex / All Genders</option>
+                <option value="Men">Men</option>
+                <option value="Women">Women</option>
+                <option value="Kids">Kids</option>
+              </select>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label" for="attr-origin">Country of Origin</label>
+              <input type="text" id="attr-origin" class="ap-input" value="Philippines (Local Artisan Craft)">
+            </div>
+          </div>
+
+          <!-- SEO & Visibility Card -->
+          <div class="ap-card">
+            <div class="ap-card-title">SEO & Visibility</div>
+
+            <div class="ap-form-group">
+              <label class="ap-label">Tags & Keywords <span class="hint">(Type tag & press Enter or
+                  comma)</span></label>
+              <div class="ap-tags-wrap" id="tags-wrapper">
+                <span class="ap-tag-chip">streetwear <button type="button"
+                    onclick="this.parentElement.remove()">×</button></span>
+                <span class="ap-tag-chip">hoodie <button type="button"
+                    onclick="this.parentElement.remove()">×</button></span>
+                <span class="ap-tag-chip">localph <button type="button"
+                    onclick="this.parentElement.remove()">×</button></span>
+                <input type="text" class="ap-tags-input" id="tag-input" placeholder="Add tag...">
+              </div>
+            </div>
+
+            <div class="ap-form-group">
+              <label class="ap-label">Publishing Status</label>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:13px; cursor:pointer;">
+                  <input type="radio" name="prod-status" value="publish" checked> Submit for Admin Approval & Publish
+                </label>
+                <label style="font-size:13px; cursor:pointer;">
+                  <input type="radio" name="prod-status" value="draft"> Save as Draft
+                </label>
+              </div>
+            </div>
+
+            <div class="ap-form-group">
+              <label
+                style="font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="prod-featured"> Mark as Featured Brand Drop 🔥
+              </label>
+            </div>
+          </div>
+
+          <!-- Policies Card -->
+          <div class="ap-card">
+            <div class="ap-card-title">Store Return Policy</div>
+            <div class="ap-form-group">
+              <label class="ap-label" for="prod-return">Return Eligibility</label>
+              <select id="prod-return" class="ap-select">
+                <option value="7-day-returns">7-Day Easy Replacement (Defects / Size Change)</option>
+                <option value="final-sale">Final Sale (Non-returnable drop)</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sticky Action Bar -->
+      <div class="ap-sticky-bar">
+        <div class="ap-sticky-info">
+          <span style="font-size:1.2rem;">💾</span>
+          <span id="autosave-status">Autosaving draft every 10s...</span>
+        </div>
+        <div class="ap-sticky-actions">
+          <button type="button" class="ap-btn-draft" id="btn-save-draft">Save Draft</button>
+          <button type="submit" class="ap-btn-submit" id="btn-submit-prod">Submit Product Drop ➔</button>
+        </div>
+      </div>
+    </form>
+
+  </div>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth-guard.js"></script>
+  <script src="../public/js/dashboard.js"></script>
+  <script src="../public/js/add-product.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist & Saved Finds — Ankop</title>
+  <meta name="description" content="Your saved items and favorite local Philippine finds on Ankop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <style>
+    .wl-main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .wl-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .wl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .wl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .wl-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .wl-card-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: var(--surface-alt);
+    }
+
+    .wl-card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .wl-brand {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+    }
+
+    .wl-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .wl-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .wl-price {
+      font-family: var(--font-display);
+      font-size: 15px;
+    }
+
+    .wl-original-price {
+      font-size: 12px;
+      color: var(--ink-faint);
+      text-decoration: line-through;
+    }
+
+    .wl-card-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .wl-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+
+    .wl-btn-primary {
+      flex: 1;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .wl-btn-primary:hover {
+      background: var(--terracotta);
+    }
+
+    .wl-btn-ghost {
+      background: var(--bg);
+      color: var(--ink-soft);
+    }
+
+    .wl-btn-ghost:hover {
+      color: var(--red);
+      background: rgba(180, 80, 59, 0.1);
+    }
+
+    .wl-oos-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(28, 25, 18, 0.85);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <button class="shp-icon-btn" id="back-btn" title="Back to storefront" style="text-decoration:none;">&larr;</button>
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="flex:1;"></div>
+      <a href="dashboard.html" class="shp-icon-btn" title="Home" style="text-decoration:none;">🏠</a>
+    </div>
+  </div>
+
+  <main class="wl-main">
+    <div class="wl-header-row">
+      <h1 class="shp-page-title" style="margin:0;">♥ Saved Local Finds</h1>
+      <span class="role-badge" id="wl-count-badge" style="display:none;">0 items</span>
+    </div>
+
+    <div class="wl-grid" id="wishlist-container">
+      <div class="shp-loading">Loading your saved items…</div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Tab Navigation -->
+  <nav class="shp-tabbar">
+    <a href="dashboard.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">🏠</span>Home
+    </a>
+    <a href="cart.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">🛍️</span>Cart
+    </a>
+    <a href="my-orders.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">📦</span>Orders
+    </a>
+    <a href="wishlist.html" class="shp-tab active" style="text-decoration:none;">
+      <span class="tab-icon">♥</span>Wishlist
+    </a>
+  </nav>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth-guard.js"></script>
+  <script>
+    function peso(amount) {
+      return '₱' + Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+    }
+
+    let wishlistItems = [];
+
+    function fetchWishlist() {
+      try {
+        const data = AnkopStorage.getWishlist();
+        wishlistItems = data.ok ? data.items : [];
+      } catch (err) {
+        wishlistItems = [];
+      }
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlist-container');
+      const badge = document.getElementById('wl-count-badge');
+
+      if (wishlistItems.length === 0) {
+        badge.style.display = 'none';
+        container.outerHTML = `
+          <div class="shp-empty" id="wishlist-container">
+            <div style="font-size:3.5rem; margin-bottom:12px;">♥</div>
+            <h3>Your wishlist is empty</h3>
+            <p>Tap the ♡ on any product while browsing Ankop to save local finds for later.</p>
+            <a href="dashboard.html" class="shp-primary-btn" style="max-width:240px; margin:16px auto 0;">Explore Ankop Drops ➔</a>
+          </div>`;
+        return;
+      }
+
+      badge.textContent = wishlistItems.length + (wishlistItems.length === 1 ? ' item' : ' items');
+      badge.style.display = 'inline-block';
+
+      container.innerHTML = wishlistItems.map(item => {
+        const isOos = item.stock_qty === 0;
+        const hasSale = item.original_price && item.original_price > item.price;
+        const imageHtml = item.image_url
+          ? `<img class="wl-card-thumb" src="${item.image_url}" alt="${item.title}" loading="lazy">`
+          : `<div class="wl-card-thumb" style="display:flex;align-items:center;justify-content:center;font-size:2rem;">🛍️</div>`;
+
+        return `
+          <div class="wl-card" data-wishlist-id="${item.wishlist_id}" data-variant-id="${item.variant_id}" data-product-id="${item.product_id}">
+            ${isOos ? '<span class="wl-oos-badge">Sold Out</span>' : ''}
+            ${imageHtml}
+            <div class="wl-card-body">
+              ${item.brand_name ? `<div class="wl-brand">${item.brand_name}</div>` : ''}
+              <div class="wl-title">${item.title}</div>
+              <div class="wl-price-row">
+                <span class="wl-price">${peso(item.price)}</span>
+                ${hasSale ? `<span class="wl-original-price">${peso(item.original_price)}</span>` : ''}
+              </div>
+            </div>
+            <div class="wl-card-foot">
+              <button class="wl-btn wl-btn-primary add-to-cart-btn"
+                data-product-id="${item.product_id}"
+                data-variant-id="${item.variant_id}"
+                ${isOos ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>
+                🛍 Add to Cart
+              </button>
+              <button class="wl-btn wl-btn-ghost remove-btn"
+                data-product-id="${item.product_id}"
+                data-variant-id="${item.variant_id}"
+                title="Remove from wishlist">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      attachListeners();
+    }
+
+    function attachListeners() {
+      document.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const productId = Number(btn.dataset.productId);
+          AnkopStorage.toggleWishlist(productId);
+          fetchWishlist();
+        });
+      });
+
+      document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const productId = Number(btn.dataset.productId);
+          const variantId = Number(btn.dataset.variantId);
+          AnkopStorage.addToCart(productId, variantId, 1);
+
+          btn.disabled = true;
+          btn.textContent = '✓ Added!';
+          setTimeout(() => {
+            btn.innerHTML = '🛍 Add to Cart';
+            btn.disabled = false;
+          }, 1200);
+        });
+      });
+    }
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      window.location.href = 'dashboard.html';
+    });
+
+    fetchWishlist();
+  </script>
+</body>
+
+</html>

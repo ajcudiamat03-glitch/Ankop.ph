@@ -1,0 +1,448 @@
+/* =========================================================
+   Ankop — style.css (Core Design System & Auth Pages)
+   Warm cream surfaces, deep charcoal ink, Archivo Black
+   display typography, Inter body type, pill controls,
+   and signature Terracotta (#D96B43) & Indigo (#2B5868) accents.
+   ========================================================= */
+
+:root {
+  /* Surfaces & Ink */
+  --bg: #F5F1EA;
+  --bg-soft: #EDE6D6;
+  --surface: #FFFFFF;
+  --surface-dark: #1C1912;
+  --ink: #1C1912;
+  --ink-soft: #6E6656;
+  --ink-faint: #A39C89;
+  
+  /* Borders */
+  --border: #E4DCC9;
+  --border-strong: #CFC5B0;
+  
+  /* Standard Accents & Statuses */
+  --accent: #1C1912;
+  --accent-hover: #383327;
+  --accent-contrast: #F5F1EA;
+  --star: #C79A4B;
+  --amber: #C98A2E;
+  --green: #4F7A52;
+  --red: #B4503B;
+
+  /* Signature Ankop Accents */
+  --terracotta: #D96B43;
+  --terracotta-hover: #C25932;
+  --terracotta-light: rgba(217, 107, 67, 0.12);
+  --indigo: #2B5868;
+  --indigo-hover: #204452;
+  --indigo-light: rgba(43, 88, 104, 0.12);
+
+  /* Typography */
+  --font-display: 'Archivo Black', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Geometry & Elevation */
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 8px rgba(28, 25, 18, 0.06);
+  --shadow-md: 0 10px 24px rgba(28, 25, 18, 0.10);
+  --shadow-lg: 0 16px 36px rgba(28, 25, 18, 0.14);
+
+  /* Micro-interactions */
+  --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------
+   Auth Shell — Editorial Split View
+   --------------------------------------------------------- */
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 46% 54%;
+}
+
+.auth-brand {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 40px 48px;
+  overflow: hidden;
+  background: var(--surface-dark);
+  color: var(--bg);
+}
+
+.auth-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.auth-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  filter: contrast(1.05) saturate(1.1);
+}
+
+.auth-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 25, 18, 0.4) 0%, rgba(28, 25, 18, 0.75) 60%, rgba(28, 25, 18, 0.96) 100%);
+}
+
+.auth-brand > * {
+  position: relative;
+  z-index: 1;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo::before {
+  content: "A";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--terracotta);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: var(--font-display);
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.8vw, 44px);
+  line-height: 1.1;
+  margin: 0 0 14px;
+  max-width: 15ch;
+  letter-spacing: -0.03em;
+}
+
+.headline .pop {
+  color: var(--terracotta);
+}
+
+.subcopy {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(245, 241, 234, 0.8);
+  max-width: 38ch;
+  margin: 0 0 22px;
+}
+
+.tag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(245, 241, 234, 0.9);
+  border: 1px solid rgba(245, 241, 234, 0.25);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  background: rgba(245, 241, 234, 0.08);
+  backdrop-filter: blur(4px);
+}
+
+/* ---------------------------------------------------------
+   Auth Form Side
+   --------------------------------------------------------- */
+
+.auth-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 48px 36px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-card h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.auth-card .subtitle {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 28px;
+}
+
+/* Form Controls */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.field input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 13px 20px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.field input::placeholder {
+  color: var(--ink-faint);
+}
+
+.field input:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px var(--terracotta-light);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Role Toggle Segmented Control */
+.role-toggle {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.role-toggle label {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  padding: 10px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.role-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role-toggle label:has(input:checked) {
+  background: var(--ink);
+  color: var(--accent-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
+.role-toggle label:has(input:checked) span {
+  color: var(--accent-contrast);
+}
+
+/* Buttons & Links */
+.btn {
+  width: 100%;
+  background: var(--ink);
+  color: var(--accent-contrast);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 14px 20px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  margin-top: 6px;
+}
+
+.btn:hover {
+  background: var(--terracotta);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.form-message {
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  margin-top: 4px;
+}
+
+.switch-link {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  margin-top: 20px;
+}
+
+.switch-link a {
+  color: var(--terracotta);
+  font-weight: 700;
+}
+
+.switch-link a:hover {
+  text-decoration: underline;
+}
+
+/* Dividers & Social Buttons */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-social-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.auth-social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 11px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.auth-social-btn:hover {
+  background: var(--bg);
+  border-color: var(--border-strong);
+}
+
+/* ---------------------------------------------------------
+   Responsive Breakpoints
+   --------------------------------------------------------- */
+@media (max-width: 920px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand {
+    min-height: 260px;
+    padding: 28px 24px;
+  }
+
+  .headline {
+    max-width: none;
+    font-size: 26px;
+  }
+
+  .auth-form-side {
+    padding: 32px 20px 48px;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .field-row,
+  .auth-social-row {
+    grid-template-columns: 1fr;
+  }
+}

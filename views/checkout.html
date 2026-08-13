@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Ankop</title>
+  <meta name="description" content="Secure checkout flow for Ankop local marketplace orders.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* PSGC Address Picker */
+    .psgc-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    @media(max-width:600px) { .psgc-grid { grid-template-columns:1fr; } }
+
+    /* Voucher Wallet Section */
+    .ck-voucher-section { background:linear-gradient(135deg, #FFF8F2, #FFF5EE); border:1.5px dashed var(--terracotta); border-radius:var(--radius-md); padding:18px 20px; margin-bottom:0; }
+    .ck-voucher-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .ck-voucher-chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-pill); font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; }
+    .ck-voucher-chip:hover, .ck-voucher-chip.selected { border-color:var(--terracotta); color:var(--terracotta); background:rgba(217,107,67,0.06); }
+    .ck-voucher-chip.selected::after { content:'✓'; margin-left:4px; font-weight:800; }
+    .ck-voucher-applied { margin-top:10px; font-size:13px; font-weight:700; color:var(--green); display:none; }
+
+    /* COD Guard Modal */
+    .cod-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; display:none; align-items:center; justify-content:center; }
+    .cod-overlay.active { display:flex; }
+    .cod-modal { background:var(--surface); border-radius:var(--radius-lg); width:92%; max-width:420px; padding:32px; text-align:center; box-shadow:0 24px 80px rgba(0,0,0,0.3); }
+    .cod-modal h2 { font-family:var(--font-display); font-size:20px; margin:0 0 8px; }
+    .cod-modal .cod-sub { font-size:13px; color:var(--ink-soft); margin-bottom:20px; }
+    .cod-otp-inputs { display:flex; gap:10px; justify-content:center; margin-bottom:20px; }
+    .cod-otp-inputs input { width:48px; height:52px; text-align:center; font-size:22px; font-weight:800; border:2px solid var(--border); border-radius:10px; background:var(--cream); }
+    .cod-otp-inputs input:focus { border-color:var(--terracotta); outline:none; }
+
+    /* Escrow Badge */
+    .ck-escrow-badge { display:flex; align-items:center; gap:8px; padding:12px 16px; background:rgba(79,122,82,0.08); border:1.5px solid var(--green); border-radius:var(--radius-md); font-size:12.5px; font-weight:700; color:var(--green); margin-top:16px; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="flex:1;"></div>
+      <a href="cart.html" class="shp-icon-btn" title="Back to Cart" style="text-decoration:none;">🛍️</a>
+    </div>
+  </div>
+
+  <div class="shp-main" style="max-width:860px;">
+    <h1 class="shp-page-title">💳 Express Checkout</h1>
+
+    <!-- Reassuring Guest / Auth prompt banner -->
+    <div id="auth-banner" class="shp-cart-container"
+      style="display:none; background:var(--terracotta-light); border:1px solid var(--terracotta); margin-bottom:20px; padding:16px;">
+      <span style="font-weight:700; color:var(--ink);">Browsing as Guest?</span> Log in for saved delivery addresses and order history tracking.
+      <div style="margin-top:8px;">
+        <a href="login.html" style="color:var(--terracotta); font-weight:700; text-decoration:none;">Log in to your Ankop account ➔</a>
+      </div>
+    </div>
+
+    <form id="checkout-form">
+      <!-- 1. Shipping Address Card (PSGC Cascading) -->
+      <div class="shp-checkout-container">
+        <h3 style="font-family:var(--font-display); font-size:16px; margin:0 0 16px;">1. Shipping Information</h3>
+
+        <div id="guest-fields">
+          <div class="shp-form-group">
+            <label for="guest-email">Email Address *</label>
+            <input type="email" id="guest-email" placeholder="your.email@example.com">
+          </div>
+        </div>
+
+        <div class="shp-form-group">
+          <label for="shipping-name">Full Recipient Name *</label>
+          <input type="text" id="shipping-name" placeholder="Juan Dela Cruz" required>
+        </div>
+
+        <div class="shp-form-group">
+          <label for="shipping-phone">Contact Phone Number *</label>
+          <input type="tel" id="shipping-phone" placeholder="09171234567" required>
+        </div>
+
+        <!-- PSGC 4-Tier Address Picker -->
+        <div style="margin-bottom:4px; font-size:12px; font-weight:700; color:var(--terracotta);">📍 Philippine Standard Geographic Code (PSGC) Address</div>
+        <div class="psgc-grid">
+          <div class="shp-form-group" style="margin-bottom:0;">
+            <label for="psgc-region">Region *</label>
+            <select id="psgc-region" required><option value="">— Select Region —</option></select>
+          </div>
+          <div class="shp-form-group" style="margin-bottom:0;">
+            <label for="psgc-province">Province *</label>
+            <select id="psgc-province" required disabled><option value="">— Select Province —</option></select>
+          </div>
+          <div class="shp-form-group" style="margin-bottom:0;">
+            <label for="psgc-city">City / Municipality *</label>
+            <select id="psgc-city" required disabled><option value="">— Select City —</option></select>
+          </div>
+          <div class="shp-form-group" style="margin-bottom:0;">
+            <label for="psgc-barangay">Barangay *</label>
+            <select id="psgc-barangay" required disabled><option value="">— Select Barangay —</option></select>
+          </div>
+        </div>
+
+        <div class="shp-form-group">
+          <label for="shipping-address">Street / House No. / Building *</label>
+          <input type="text" id="shipping-address" placeholder="House/Unit No., Street Name, Building" required>
+        </div>
+
+        <div class="shp-form-group" style="max-width:200px;">
+          <label for="shipping-zip">Postal / Zip Code *</label>
+          <input type="text" id="shipping-zip" placeholder="1000" required>
+        </div>
+      </div>
+
+      <!-- 2. Shipping & Payment Options Card -->
+      <div class="shp-checkout-container">
+        <h3 style="font-family:var(--font-display); font-size:16px; margin:0 0 16px;">2. Shipping Method</h3>
+        <div class="shp-form-group">
+          <select id="shipping-method">
+            <option value="standard" selected>🚚 Standard Delivery (₱80.00) — 3 to 5 Business Days</option>
+            <option value="express">🚀 Express Local Courier (₱150.00) — 1 to 2 Business Days</option>
+          </select>
+        </div>
+
+        <h3 style="font-family:var(--font-display); font-size:16px; margin:24px 0 16px;">3. Payment Method</h3>
+        <div class="shp-form-group">
+          <select id="payment-gateway">
+            <option value="card" selected>💳 Credit / Debit Card (Visa / Mastercard)</option>
+            <option value="gcash">💙 GCash / Maya e-Wallet</option>
+            <option value="paypal">🅿️ PayPal Express</option>
+            <option value="cod">💵 Cash on Delivery (COD)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 4. Voucher Wallet Section -->
+      <div class="shp-checkout-container">
+        <div class="ck-voucher-section">
+          <h3 style="font-family:var(--font-display); font-size:15px; margin:0 0 4px;">🎫 My Voucher Wallet</h3>
+          <div style="font-size:12px; color:var(--ink-soft);">Select a voucher to apply to this order.</div>
+          <div class="ck-voucher-list" id="ck-voucher-list">
+            <!-- Populated by checkout.js -->
+          </div>
+          <div class="ck-voucher-applied" id="ck-voucher-applied">✅ Voucher applied! Discount reflected in order total.</div>
+        </div>
+      </div>
+
+      <!-- 5. Summary & Order Confirmation Box -->
+      <div class="shp-summary-box" id="summary-box">
+        <div class="shp-loading">Calculating order totals…</div>
+      </div>
+
+      <!-- Escrow Protection Badge -->
+      <div class="ck-escrow-badge">
+        🛡️ <span>7-Day Buyer Escrow Protection — Seller payouts held until you confirm delivery.</span>
+      </div>
+
+      <!-- Legal Links -->
+      <div style="text-align:center; margin-top:16px; font-size:11.5px; color:var(--ink-soft);">
+        By placing this order, you agree to our
+        <a href="terms.html" style="color:var(--terracotta); font-weight:700;">Terms of Service</a> &
+        <a href="privacy.html" style="color:var(--terracotta); font-weight:700;">Privacy Policy</a>.
+      </div>
+    </form>
+  </div>
+
+  <!-- Anti-RTS COD Verification Modal -->
+  <div class="cod-overlay" id="codGuardOverlay">
+    <div class="cod-modal">
+      <h2>🔒 COD Order Verification</h2>
+      <div class="cod-sub">For your protection, Cash on Delivery orders above ₱1,500 require phone verification. Enter the 4-digit code sent to your phone.</div>
+      <div class="cod-otp-inputs" id="cod-otp-inputs">
+        <input type="text" maxlength="1" class="cod-otp" data-idx="0" autofocus>
+        <input type="text" maxlength="1" class="cod-otp" data-idx="1">
+        <input type="text" maxlength="1" class="cod-otp" data-idx="2">
+        <input type="text" maxlength="1" class="cod-otp" data-idx="3">
+      </div>
+      <div style="font-size:11px; color:var(--ink-soft); margin-bottom:16px;">Demo: Enter any 4 digits to verify.</div>
+      <button id="cod-verify-btn" style="width:100%; padding:14px; background:var(--terracotta); color:#FFF; border:none; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer;">Verify & Confirm COD Order ✓</button>
+      <button onclick="document.getElementById('codGuardOverlay').classList.remove('active')" style="width:100%; padding:12px; background:none; border:none; color:var(--ink-soft); font-weight:700; font-size:13px; cursor:pointer; margin-top:8px;">Cancel</button>
+    </div>
+  </div>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/checkout.js"></script>
+</body>
+
+</html>

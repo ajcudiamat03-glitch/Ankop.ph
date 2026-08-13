@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up — Ankop</title>
+  <meta name="description" content="Create an account on Ankop to shop or sell local Philippine products.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+  <div class="auth-shell">
+    <div class="auth-brand">
+      <div class="auth-media">
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800" alt="" onerror="this.style.display='none'">
+      </div>
+
+      <div class="logo">ANKOP</div>
+      <div>
+        <h1 class="headline">Join the <span class="pop">tiangge</span>, minus the imports.</h1>
+        <p class="subcopy">Gawa ng Pilipino, para sa Pilipino. Sign up as a buyer to shop, or as a seller to launch your drops.</p>
+        <div class="tag-strip">
+          <span class="tag-chip">Fashion</span>
+          <span class="tag-chip">Gadgets</span>
+          <span class="tag-chip">Food</span>
+          <span class="tag-chip">Home</span>
+          <span class="tag-chip">Beauty</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="subtitle">Takes less than a minute to get started on Ankop.</p>
+
+        <form id="register-form" novalidate>
+          <div class="role-toggle">
+            <label>
+              <input type="radio" name="userType" value="buyer" checked>
+              <span>I'm a buyer</span>
+            </label>
+            <label>
+              <input type="radio" name="userType" value="seller">
+              <span>I'm a seller</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="fullName">Full Name *</label>
+            <input type="text" id="fullName" name="fullName" placeholder="Juan Dela Cruz" required>
+          </div>
+
+          <div class="field" id="brand-field" style="display:none;">
+            <label for="brandName">Brand / Shop Name *</label>
+            <input type="text" id="brandName" name="brandName" placeholder="e.g. Highminds Apparel">
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password *</label>
+            <input type="password" id="password" name="password" placeholder="At least 8 characters" required minlength="8">
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword">Confirm Password *</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Retype your password" required minlength="8">
+          </div>
+
+          <button type="submit" class="btn" id="register-submit">Create Ankop Account</button>
+          <div class="form-message" id="register-message"></div>
+        </form>
+
+        <div class="auth-divider">Or continue with</div>
+
+        <div class="auth-social-row">
+          <button type="button" class="auth-social-btn" id="register-email-btn">✉ Email link</button>
+          <button type="button" class="auth-social-btn" id="register-google-btn">Google</button>
+        </div>
+
+        <p class="switch-link">May account ka na? <a href="login.html">Log in here</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth.js"></script>
+</body>
+
+</html>

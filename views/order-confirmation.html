@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation — Ankop</title>
+  <meta name="description" content="Thank you for your Ankop local marketplace purchase.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="flex:1;"></div>
+      <a href="dashboard.html" class="shp-icon-btn" title="Home" style="text-decoration:none;">🏠</a>
+    </div>
+  </div>
+
+  <div class="shp-main" style="max-width:760px;">
+    <div class="shp-cart-container" id="confirmation-wrapper" style="text-align:center; padding:40px 24px;">
+      <div class="shp-loading">Loading order confirmation…</div>
+    </div>
+  </div>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/order-confirmation.js"></script>
+</body>
+
+</html>

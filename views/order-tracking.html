@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Tracking — Ankop</title>
+  <meta name="description" content="Track your order fulfillment status and courier updates on Ankop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="flex:1;"></div>
+      <a href="dashboard.html" class="shp-icon-btn" title="Home" style="text-decoration:none;">🏠</a>
+    </div>
+  </div>
+
+  <div class="shp-main" style="max-width:860px;">
+    <h1 class="shp-page-title">📦 Order Tracking & Status</h1>
+
+    <div id="tracking-wrapper">
+      <div class="shp-loading">Loading order tracking timeline…</div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="shp-tabbar">
+    <a href="dashboard.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">🏠</span>Home
+    </a>
+    <a href="cart.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">🛍️</span>Cart
+    </a>
+    <a href="my-orders.html" class="shp-tab active" style="text-decoration:none;">
+      <span class="tab-icon">📦</span>Orders
+    </a>
+    <a href="profile.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">👤</span>Profile
+    </a>
+  </nav>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth-guard.js"></script>
+  <script src="../public/js/order-tracking.js"></script>
+</body>
+
+</html>

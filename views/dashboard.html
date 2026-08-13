@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ankop — Philippine Multi-Brand Clothing Platform</title>
+  <meta name="description"
+    content="Ankop is the premier Philippine multi-brand clothing platform where local apparel brands sell streetwear, hoodies, denim, linen shirts, Filipiniana fusion, and dresses.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* ---------------------------------------------------------
+       Fun Micro-Interactions & Animation Enhancements
+       --------------------------------------------------------- */
+    .shp-cat .icon-circle {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .shp-cat:hover .icon-circle {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .shp-cat:active .icon-circle {
+      transform: scale(0.95);
+    }
+
+    .shp-product-card {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .shp-product-card:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 12px 28px rgba(28, 25, 18, 0.12);
+    }
+
+    .shp-icon-btn,
+    .shp-avatar-btn {
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .shp-icon-btn:active,
+    .shp-avatar-btn:active {
+      transform: scale(0.92);
+    }
+
+    .shp-add-cart-btn {
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .shp-add-cart-btn:active {
+      transform: scale(0.96);
+    }
+
+    .shp-search input:focus {
+      outline: none;
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 107, 67, 0.2);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* ---- Floating Cart FAB ---- */
+    #cart-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 24px;
+      z-index: 900;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #D96B43;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 6px 24px rgba(217,107,67,0.45), 0 2px 8px rgba(28,25,18,0.25);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
+                  opacity 0.3s ease,
+                  box-shadow 0.2s ease;
+      color: #fff;
+    }
+    #cart-fab:hover {
+      transform: scale(1.1);
+      box-shadow: 0 10px 32px rgba(217,107,67,0.55);
+    }
+    #cart-fab:active {
+      transform: scale(0.94);
+    }
+    #cart-fab.fab-hidden {
+      opacity: 0;
+      transform: translateY(16px) scale(0.92);
+      pointer-events: none;
+    }
+    #cart-fab .fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 20px;
+      height: 20px;
+      background: #EDE6D6;
+      color: #1C1912;
+      border-radius: 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border: 2px solid #D96B43;
+      line-height: 1;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes fab-pulse {
+      0%   { box-shadow: 0 6px 24px rgba(217,107,67,0.45); transform: scale(1); }
+      30%  { box-shadow: 0 8px 32px rgba(217,107,67,0.7);  transform: scale(1.15); }
+      60%  { box-shadow: 0 6px 24px rgba(217,107,67,0.5);  transform: scale(0.97); }
+      100% { box-shadow: 0 6px 24px rgba(217,107,67,0.45); transform: scale(1); }
+    }
+    #cart-fab.fab-pulse {
+      animation: fab-pulse 0.55s cubic-bezier(0.34,1.56,0.64,1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+
+      <div class="shp-search">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Search clothing brands, hoodies, denim, tees, dresses…">
+      </div>
+
+      <button class="shp-icon-btn" title="Wishlist" onclick="navigateProtected('wishlist.html', 'Wishlist')">
+        ♡<span class="count" id="wish-count">0</span>
+      </button>
+
+
+
+      <button class="shp-avatar-btn" title="Profile Menu"
+        onclick="document.getElementById('profilePanel').style.display = document.getElementById('profilePanel').style.display === 'block' ? 'none' : 'block'">
+        <span id="greeting-name-avatar">A</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Dropdown Menu Panel -->
+  <div class="shp-profile-panel" id="profilePanel" style="display:none;">
+    <div class="who">
+      <div class="initials" id="panel-initials">A</div>
+      <div>
+        <div class="name" style="display:flex; align-items:center;">
+          <span id="greeting-name">there</span>
+          <span class="role-badge" id="role-badge">Guest</span>
+        </div>
+        <div class="role">Welcome to Ankop</div>
+      </div>
+    </div>
+    <div class="shp-profile-menu">
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'My Profile')">👤 My profile</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('add-product.html', 'Add Product', 'seller')">👕 Seller Studio</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('my-orders.html', 'My Orders')">📦 My orders</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('wishlist.html', 'Wishlist')">♥ Wishlist</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'Account Settings')">⚙ Account Settings</a>
+      <a href="javascript:void(0)" id="logout-btn" onclick="confirmLogout()" style="color:var(--red);">🚪 Log out</a>
+    </div>
+  </div>
+
+  <!-- Main Marketplace Workspace -->
+  <div class="shp-main">
+
+    <!-- Hero Banner Art & Tagline -->
+    <div class="shp-hero-art">
+      <svg viewBox="0 0 1100 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="1100" height="300" fill="#1C1912" />
+        <circle cx="980" cy="40" r="140" fill="rgba(217,107,67,0.12)" />
+        <circle cx="880" cy="220" r="90" fill="rgba(43,88,104,0.15)" />
+        <g transform="translate(640,40)">
+          <rect x="0" y="120" width="420" height="14" rx="7" fill="#2B5868" opacity="0.6" />
+          <g transform="translate(30,70)">
+            <rect x="0" y="0" width="150" height="70" rx="10" fill="#D96B43" />
+            <rect x="0" y="0" width="150" height="24" rx="10" fill="#E8835C" />
+            <circle cx="30" cy="85" r="16" fill="#1C1912" stroke="#EDE6D6" stroke-width="3" />
+            <circle cx="120" cy="85" r="16" fill="#1C1912" stroke="#EDE6D6" stroke-width="3" />
+          </g>
+          <g transform="translate(210,20)">
+            <rect x="0" y="0" width="110" height="120" rx="14" fill="#2B5868" />
+            <rect x="14" y="18" width="82" height="6" rx="3" fill="#F5F1EA" opacity="0.6" />
+            <rect x="14" y="34" width="60" height="6" rx="3" fill="#F5F1EA" opacity="0.4" />
+          </g>
+        </g>
+      </svg>
+      <div class="shp-hero-copy">
+        <h1 id="banner-title">Local fashion. Built in the Philippines.</h1>
+        <p id="dash-subcopy">Exclusive drops from top Philippine clothing & apparel brands — restocked daily on Ankop.</p>
+        <button class="shp-hero-cta" onclick="document.getElementById('tag-grid').scrollIntoView({behavior: 'smooth'})">
+          Shop Clothing Drops ➔
+        </button>
+      </div>
+      <span class="shp-hero-tag">ANKOP DROPS</span>
+    </div>
+
+    <!-- Trust Signals Strip -->
+    <div class="shp-trust-strip">
+      <div class="shp-trust-item">
+        <span class="shp-trust-icon">🚚</span>
+        <div>
+          <strong>Free Nationwide Delivery</strong>
+          <span>On orders over ₱999</span>
+        </div>
+      </div>
+      <div class="shp-trust-item">
+        <span class="shp-trust-icon">↺</span>
+        <div>
+          <strong>7-Day Easy Returns</strong>
+          <span>Direct Philippine seller support</span>
+        </div>
+      </div>
+      <div class="shp-trust-item">
+        <span class="shp-trust-icon">🔒</span>
+        <div>
+          <strong>100% Secure Checkout</strong>
+          <span>GCash, COD, Card, PayPal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seller Metrics Dashboard (Rendered dynamically if user is seller) -->
+    <div id="seller-stats-grid" class="shp-stats-grid" style="display:none;"></div>
+
+    <!-- Seller Lightweight Analytics View -->
+    <div id="seller-analytics-container"></div>
+
+    <!-- Seller Incoming Orders Manager -->
+    <div id="seller-orders-container" style="display:none; margin-bottom:28px;">
+      <div class="shp-section-head">
+        <h2><span class="flame">📦</span> Incoming Buyer Orders</h2>
+        <span class="see-all">Fulfillment Action Needed</span>
+      </div>
+      <div id="seller-orders-list"></div>
+    </div>
+
+    <!-- Category Scroller -->
+    <div class="shp-cats" id="cat-scroll">
+      <div class="shp-cat" onclick="loadBuyerFeed()">
+        <div class="icon-circle">✨</div>
+        <div class="label">All Finds</div>
+      </div>
+    </div>
+
+    <!-- Trending Widget -->
+    <div class="shp-section-head">
+      <h2><span class="flame">📈</span> Trending on Ankop</h2>
+      <span class="see-all">Real-time cart adds</span>
+    </div>
+    <div class="shp-trend-card" id="shp-trending-container">
+      <div class="shp-loading">Loading trending finds…</div>
+    </div>
+
+    <!-- Section Head & Listings Grid -->
+    <div class="shp-section-head">
+      <h2 id="feed-title"><span class="flame">🔥</span> Fresh drops & local clothing finds</h2>
+      <div id="section-action-slot">
+        <span class="see-all">Made in the Philippines</span>
+      </div>
+    </div>
+
+    <!-- Product Card Grid -->
+    <div class="shp-grid" id="tag-grid">
+      <div class="shp-product-card shp-skeleton" style="height:280px;"></div>
+      <div class="shp-product-card shp-skeleton" style="height:280px;"></div>
+      <div class="shp-product-card shp-skeleton" style="height:280px;"></div>
+      <div class="shp-product-card shp-skeleton" style="height:280px;"></div>
+    </div>
+
+  </div>
+
+  <!-- Floating Cart FAB -->
+  <button id="cart-fab" title="View Cart" onclick="navigateProtected('cart.html', 'Cart')" aria-label="Open cart">
+    🛍️
+    <span class="fab-badge" id="cart-count">0</span>
+  </button>
+
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth-guard.js"></script>
+  <script src="../public/js/dashboard.js"></script>
+</body>
+
+</html>

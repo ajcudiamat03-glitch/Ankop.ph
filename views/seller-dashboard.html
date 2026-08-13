@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Studio Dashboard — Ankop Shop Manager</title>
+  <meta name="description" content="Manage your Philippine apparel drops, monitor admin review approvals, track store revenue, and fulfill incoming orders on Ankop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* Seller Dashboard Custom Styling */
+    .sd-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .sd-hero {
+      background: var(--surface-dark);
+      color: #EDE6D6;
+      border-radius: var(--radius-md);
+      padding: 26px 30px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .sd-store-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--terracotta) 0%, #B4503B 100%);
+      color: #FFF;
+      font-family: var(--font-display);
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(217, 107, 67, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+      line-height: 1;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .sd-store-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
+
+    .sd-hero-left h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      margin: 0 0 4px;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sd-store-owner {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #E89A7A;
+      margin-bottom: 4px;
+    }
+
+    .sd-hero-left p {
+      margin: 0;
+      font-size: 13.5px;
+      color: rgba(237, 230, 214, 0.7);
+    }
+
+    .sd-badge-seller {
+      background: var(--terracotta);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+    }
+
+    .sd-btn-add {
+      background: var(--terracotta);
+      color: #FFF;
+      border: none;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 13.5px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(217, 107, 67, 0.4);
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sd-btn-add:hover {
+      background: var(--terracotta-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Status Filter Tabs */
+    .sd-filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .sd-tab-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 9px 20px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .sd-tab-btn.active,
+    .sd-tab-btn:hover {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+
+    /* Drop Card */
+    .sd-drop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .sd-drop-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .sd-drop-img {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sd-status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sd-status-pill.approved {
+      background: rgba(79, 122, 82, 0.15);
+      color: var(--green);
+    }
+
+    .sd-status-pill.pending_review {
+      background: rgba(201, 138, 46, 0.15);
+      color: var(--amber);
+    }
+
+    .sd-status-pill.rejected {
+      background: rgba(180, 80, 59, 0.15);
+      color: var(--red);
+    }
+
+    .sd-rejection-box {
+      width: 100%;
+      background: rgba(180, 80, 59, 0.08);
+      border-left: 3.5px solid var(--red);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--red);
+      margin-top: 12px;
+    }
+
+    /* ── KYC Onboarding Banner ──────────────────────────────────────── */
+    .kyc-banner {
+      background: linear-gradient(135deg, #1C1912 0%, #2A2218 100%);
+      border: 1.5px solid rgba(217,107,67,0.4);
+      border-radius: var(--radius-md);
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      display: none; /* shown via JS when onboarding_status != kyc_verified */
+    }
+    .kyc-banner.visible { display: block; }
+    .kyc-banner-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: #EDE6D6;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .kyc-stepper {
+      display: flex;
+      gap: 0;
+      margin: 18px 0 14px;
+      overflow-x: auto;
+    }
+    .kyc-step {
+      flex: 1;
+      min-width: 110px;
+      text-align: center;
+      position: relative;
+    }
+    .kyc-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      right: -1px;
+      width: 100%;
+      height: 2px;
+      background: rgba(237,230,214,0.15);
+      z-index: 0;
+    }
+    .kyc-step-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(237,230,214,0.1);
+      border: 2px solid rgba(237,230,214,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+      font-size: 14px;
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s;
+    }
+    .kyc-step.done .kyc-step-dot {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .kyc-step.active .kyc-step-dot {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 4px rgba(217,107,67,0.25);
+      animation: pulse-dot 1.8s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 4px rgba(217,107,67,0.25); }
+      50%      { box-shadow: 0 0 0 8px rgba(217,107,67,0.08); }
+    }
+    .kyc-step-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(237,230,214,0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kyc-step.done .kyc-step-label,
+    .kyc-step.active .kyc-step-label { color: rgba(237,230,214,0.9); }
+    .kyc-action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .kyc-action-btn {
+      background: var(--terracotta);
+      color: #FFF;
+      border: none;
+      padding: 9px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .kyc-action-btn:hover { background: var(--terracotta-hover); }
+    .kyc-rejection-note {
+      background: rgba(180,80,59,0.12);
+      border-left: 3px solid var(--red);
+      color: #E89A7A;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+
+      <div class="shp-search">
+        <span class="icon">🔍</span>
+        <input type="text" id="sd-search" placeholder="Search your clothing drops, SKU, or orders…">
+      </div>
+
+      <button class="shp-icon-btn" title="Wishlist" onclick="navigateProtected('wishlist.html', 'Wishlist')">
+        ♡<span class="count" id="wish-count">0</span>
+      </button>
+
+      <button class="shp-avatar-btn" title="Profile Menu"
+        onclick="document.getElementById('profilePanel').style.display = document.getElementById('profilePanel').style.display === 'block' ? 'none' : 'block'">
+        <span id="greeting-name-avatar">S</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Dropdown Menu Panel -->
+  <div class="shp-profile-panel" id="profilePanel" style="display:none;">
+    <div class="who">
+      <div class="initials" id="panel-initials">S</div>
+      <div>
+        <div class="name" style="display:flex; align-items:center;">
+          <span id="greeting-name">Seller Studio</span>
+          <span class="role-badge seller" id="role-badge">SELLER</span>
+        </div>
+        <div class="role" id="panel-store-name">Highminds PH</div>
+      </div>
+    </div>
+    <div class="shp-profile-menu">
+      <a href="seller-dashboard.html" style="font-weight:700; color:var(--terracotta);">🏪 Seller Landing Page</a>
+      <a href="add-product.html">👕 Add New Product Drop</a>
+      <a href="pos.html" id="nav-pos-link">🖥️ Point of Sale</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'My Profile')">👤 My profile</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('my-orders.html', 'My Orders')">📦 My orders</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'Account Settings')">⚙ Account Settings</a>
+      <a href="javascript:void(0)" id="logout-btn" onclick="confirmLogout()" style="color:var(--red);">🚪 Log out</a>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="sd-container">
+
+    <!-- KYC / Onboarding Banner (hidden once kyc_verified) -->
+    <div class="kyc-banner" id="kyc-banner">
+      <div class="kyc-banner-title">📋 Complete Your Seller Verification</div>
+      <p style="font-size:13px; color:rgba(237,230,214,0.65); margin-bottom:0;"
+         id="kyc-banner-subtitle">Finish these steps to unlock product listings and the Point of Sale.</p>
+
+      <div class="kyc-stepper" id="kyc-stepper">
+        <div class="kyc-step" id="kyc-step-1">
+          <div class="kyc-step-dot">1</div>
+          <div class="kyc-step-label">Profile</div>
+        </div>
+        <div class="kyc-step" id="kyc-step-2">
+          <div class="kyc-step-dot">2</div>
+          <div class="kyc-step-label">Documents</div>
+        </div>
+        <div class="kyc-step" id="kyc-step-3">
+          <div class="kyc-step-dot">3</div>
+          <div class="kyc-step-label">Payout</div>
+        </div>
+        <div class="kyc-step" id="kyc-step-4">
+          <div class="kyc-step-dot">✓</div>
+          <div class="kyc-step-label">Verified</div>
+        </div>
+      </div>
+
+      <div id="kyc-rejection-note" class="kyc-rejection-note" style="display:none;"></div>
+
+      <div class="kyc-action-row" id="kyc-action-row"></div>
+    </div>
+
+    <!-- Seller Hero Banner -->
+    <div class="sd-hero">
+      <div class="sd-hero-left" style="display:flex; align-items:center; gap:18px;">
+        <div class="sd-store-avatar" id="sd-store-avatar">H</div>
+        <div>
+          <h1>
+            <span id="sd-store-title">Highminds PH</span>
+            <span class="sd-badge-seller">SELLER MODE</span>
+          </h1>
+          <div id="sd-store-owner" class="sd-store-owner">Owner: Marcos Santos</div>
+          <p id="sd-store-sub">Track your uploaded clothing drops, real-time admin review approvals, and store performance.</p>
+        </div>
+      </div>
+
+      <a href="add-product.html" class="sd-btn-add">
+        + Add New Product Drop ➔
+      </a>
+    </div>
+
+    <!-- Store Stats KPI Grid -->
+    <div class="shp-stats-grid" style="margin-bottom:28px;">
+      <div class="shp-stat-card pink">
+        <span class="label">Total Store Revenue</span>
+        <span class="value" id="sd-stat-revenue">₱0.00</span>
+      </div>
+      <div class="shp-stat-card marigold">
+        <span class="label">Active Listings</span>
+        <span class="value" id="sd-stat-active">0</span>
+      </div>
+      <div class="shp-stat-card teal">
+        <span class="label">Pending Reviews</span>
+        <span class="value" id="sd-stat-pending">0</span>
+      </div>
+      <div class="shp-stat-card">
+        <span class="label">Units Sold</span>
+        <span class="value" id="sd-stat-sold">0</span>
+      </div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="sd-filter-bar" id="sd-filter-bar">
+      <button class="sd-tab-btn active" data-status="all">All Drops (<span id="sd-count-all">0</span>)</button>
+      <button class="sd-tab-btn" data-status="approved">🟢 Live / Approved (<span id="sd-count-approved">0</span>)</button>
+      <button class="sd-tab-btn" data-status="pending_review">🟡 Pending Review (<span id="sd-count-pending">0</span>)</button>
+      <button class="sd-tab-btn" data-status="rejected">🔴 Rejected (<span id="sd-count-rejected">0</span>)</button>
+    </div>
+
+    <!-- Section Head & Drops List -->
+    <div class="shp-section-head">
+      <h2><span class="flame">📦</span> My Uploaded Clothing Drops & Approval Tracker</h2>
+      <span class="see-all" id="sd-count-label">Loading drops…</span>
+    </div>
+
+    <div id="sd-drops-container"></div>
+
+  </div>
+
+  <!-- Thermal AWB Waybill Print Modal -->
+  <div class="awb-overlay" id="awbOverlay">
+    <div class="awb-modal">
+      <button class="awb-close" onclick="document.getElementById('awbOverlay').classList.remove('active')">&times;</button>
+      <div class="awb-label" id="awb-label">
+        <div class="awb-header">
+          <div style="font-family:'Archivo Black',sans-serif; font-size:18px;">J&T EXPRESS</div>
+          <div style="font-size:11px; color:#666;">Philippines 🇵🇭</div>
+        </div>
+        <div class="awb-barcode" id="awb-barcode">||||| |||| ||||| |||| |||||</div>
+        <div class="awb-number" id="awb-number">JT-PH-89210-XXXX</div>
+        <div class="awb-row">
+          <div class="awb-col">
+            <div class="awb-label-sm">FROM (Seller)</div>
+            <div class="awb-val" id="awb-from-name">Highminds PH</div>
+            <div class="awb-val-sm" id="awb-from-addr">45 BGC High Street, Taguig City</div>
+            <div class="awb-val-sm" id="awb-from-phone">09189876543</div>
+          </div>
+          <div class="awb-col">
+            <div class="awb-label-sm">TO (Buyer)</div>
+            <div class="awb-val" id="awb-to-name">Mika Cruz</div>
+            <div class="awb-val-sm" id="awb-to-addr">123 Katipunan Ave, Quezon City</div>
+            <div class="awb-val-sm" id="awb-to-phone">09171234567</div>
+          </div>
+        </div>
+        <div class="awb-row" style="border-top:1px dashed #CCC; padding-top:10px; margin-top:10px;">
+          <div class="awb-col"><div class="awb-label-sm">Payment</div><div class="awb-val" id="awb-payment">GCASH</div></div>
+          <div class="awb-col"><div class="awb-label-sm">Weight</div><div class="awb-val" id="awb-weight">0.45 kg</div></div>
+          <div class="awb-col"><div class="awb-label-sm">COD Amount</div><div class="awb-val" id="awb-cod">₱0.00</div></div>
+        </div>
+        <div style="margin-top:10px; font-size:11px; text-align:center; color:#999;">Generated by Ankop Marketplace — ankop.ph</div>
+      </div>
+      <button onclick="window.print()" style="width:100%; padding:14px; margin-top:16px; background:var(--terracotta); color:#FFF; border:none; border-radius:10px; font-weight:800; font-size:14px; cursor:pointer;">🖨️ Print Thermal Waybill (4×6 inch)</button>
+    </div>
+  </div>
+
+  <style>
+    /* AWB Waybill Modal */
+    .awb-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; display:none; align-items:center; justify-content:center; }
+    .awb-overlay.active { display:flex; }
+    .awb-modal { background:var(--surface); border-radius:var(--radius-lg); width:94%; max-width:460px; padding:28px 24px; box-shadow:0 24px 80px rgba(0,0,0,0.3); position:relative; }
+    .awb-close { position:absolute; top:12px; right:14px; background:none; border:none; font-size:22px; cursor:pointer; color:var(--ink-soft); }
+    .awb-label { border:2px solid #333; border-radius:8px; padding:16px; background:#FFF; }
+    .awb-header { text-align:center; border-bottom:2px solid #333; padding-bottom:10px; margin-bottom:12px; }
+    .awb-barcode { text-align:center; font-family:monospace; font-size:28px; letter-spacing:2px; margin:8px 0 4px; color:#222; }
+    .awb-number { text-align:center; font-family:monospace; font-size:14px; font-weight:800; margin-bottom:14px; letter-spacing:1px; }
+    .awb-row { display:flex; gap:16px; }
+    .awb-col { flex:1; }
+    .awb-label-sm { font-size:10px; font-weight:800; text-transform:uppercase; color:#999; letter-spacing:0.5px; margin-bottom:2px; }
+    .awb-val { font-size:13px; font-weight:700; color:#222; }
+    .awb-val-sm { font-size:11.5px; color:#555; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      .awb-label, .awb-label * { visibility: visible !important; }
+      .awb-label { position: fixed; top: 0; left: 0; width: 4in; height: 6in; border: 1px solid #000; padding: 10px; }
+      .awb-overlay, .awb-modal, .awb-close { display: none !important; }
+    }
+  </style>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../public/js/dashboard.js"></script>
+  <script src="../public/js/seller-dashboard.js"></script>
+</body>
+
+</html>

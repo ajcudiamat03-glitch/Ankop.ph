@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details — Ankop Clothing Drop</title>
+  <meta name="description" content="View apparel drop details, fabric composition, sizing guide, buyer reviews, and authentic Philippine brand information.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* Product Detail Custom Styling */
+    .pd-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .pd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 840px) {
+      .pd-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Gallery */
+    .pd-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pd-main-img-wrap {
+      width: 100%;
+      height: 480px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-dark);
+      position: relative;
+    }
+
+    .pd-main-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .pd-main-img-wrap:hover img {
+      transform: scale(1.04);
+    }
+
+    .pd-thumbs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .pd-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .pd-thumb.active,
+    .pd-thumb:hover {
+      border-color: var(--terracotta);
+      transform: translateY(-2px);
+    }
+
+    .pd-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Meta Info */
+    .pd-brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      text-decoration: none;
+    }
+
+    .pd-brand-link:hover {
+      color: var(--terracotta);
+    }
+
+    .pd-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      margin: 0 0 12px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .pd-price-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pd-price {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--terracotta);
+    }
+
+    .pd-price-orig {
+      font-size: 16px;
+      color: var(--ink-soft);
+      text-decoration: line-through;
+    }
+
+    .pd-disc-badge {
+      background: var(--red);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .pd-rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Variant Selectors */
+    .pd-section-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .pd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pd-chip {
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pd-chip:hover,
+    .pd-chip.active {
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+      background: rgba(217, 107, 67, 0.06);
+    }
+
+    /* Actions */
+    .pd-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .pd-btn-cart {
+      flex: 1;
+      background: var(--terracotta);
+      color: #FFF;
+      border: none;
+      padding: 14px 24px;
+      font-weight: 800;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(217, 107, 67, 0.35);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .pd-btn-cart:hover {
+      background: var(--terracotta-hover);
+      transform: translateY(-2px);
+    }
+
+    .pd-btn-buy {
+      flex: 1;
+      background: var(--surface-dark);
+      color: #EDE6D6;
+      border: none;
+      padding: 14px 24px;
+      font-weight: 800;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .pd-btn-buy:hover {
+      background: #000;
+      transform: translateY(-2px);
+    }
+
+    /* Review Card */
+    .pd-review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    /* Size Guide Modal */
+    .sg-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; display:none; align-items:center; justify-content:center; animation: fadeIn 0.2s; }
+    .sg-overlay.active { display:flex; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .sg-modal { background:var(--surface); border-radius:var(--radius-lg); width:94%; max-width:520px; max-height:88vh; overflow-y:auto; padding:28px 32px; box-shadow:0 24px 80px rgba(0,0,0,0.3); position:relative; }
+    .sg-close { position:absolute; top:14px; right:16px; background:none; border:none; font-size:22px; cursor:pointer; color:var(--ink-soft); }
+    .sg-modal h2 { font-family:var(--font-display); font-size:20px; margin:0 0 6px; }
+    .sg-modal .sg-sub { font-size:12.5px; color:var(--ink-soft); margin-bottom:18px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .sg-table { width:100%; border-collapse:collapse; margin-bottom:20px; font-size:13px; }
+    .sg-table th { background:var(--surface-dark); color:#EDE6D6; padding:10px 12px; text-align:left; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.4px; }
+    .sg-table td { padding:10px 12px; border-bottom:1px solid var(--border); }
+    .sg-table tr:hover td { background:rgba(217,107,67,0.04); }
+    .sg-table .sg-rec { background:rgba(217,107,67,0.08); font-weight:700; }
+    .sg-fit-calc { background:var(--cream); border:1px solid var(--border); border-radius:var(--radius-md); padding:18px 20px; }
+    .sg-fit-calc h3 { font-size:14px; font-weight:800; margin:0 0 12px; }
+    .sg-fit-row { display:flex; gap:12px; margin-bottom:12px; }
+    .sg-fit-row label { font-size:12px; font-weight:700; display:block; margin-bottom:4px; color:var(--ink-soft); }
+    .sg-fit-row input { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; font-weight:600; background:var(--surface); }
+    .sg-fit-result { margin-top:14px; padding:14px 16px; border-radius:var(--radius-sm); font-weight:700; font-size:14px; text-align:center; display:none; }
+    .sg-fit-result.show { display:block; background:linear-gradient(135deg, rgba(217,107,67,0.1), rgba(217,107,67,0.04)); border:1.5px solid var(--terracotta); color:var(--terracotta); }
+
+    /* Voucher Badges */
+    .pd-voucher-strip { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .pd-voucher-tag { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; background:linear-gradient(135deg, #FFF5EE, #FFF0E6); border:1.5px dashed var(--terracotta); border-radius:var(--radius-pill); font-size:12px; font-weight:700; color:var(--terracotta); cursor:pointer; transition:all 0.2s; }
+    .pd-voucher-tag:hover { background:rgba(217,107,67,0.12); transform:translateY(-1px); box-shadow:0 4px 12px rgba(217,107,67,0.15); }
+    .pd-voucher-tag .v-code { font-family:var(--font-display); letter-spacing:0.5px; }
+
+    /* Size Guide Trigger */
+    .pd-sizeguide-btn { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--indigo); cursor:pointer; margin-left:8px; text-decoration:underline; text-underline-offset:2px; transition:color 0.2s; }
+    .pd-sizeguide-btn:hover { color:var(--terracotta); }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+
+      <div class="shp-search">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Search clothing brands, hoodies, denim, tees, dresses…">
+      </div>
+
+      <button class="shp-icon-btn" title="Wishlist" onclick="navigateProtected('wishlist.html', 'Wishlist')">
+        ♡<span class="count" id="wish-count">0</span>
+      </button>
+
+      <button class="shp-avatar-btn" title="Profile Menu"
+        onclick="document.getElementById('profilePanel').style.display = document.getElementById('profilePanel').style.display === 'block' ? 'none' : 'block'">
+        <span id="greeting-name-avatar">A</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Dropdown Menu Panel -->
+  <div class="shp-profile-panel" id="profilePanel" style="display:none;">
+    <div class="who">
+      <div class="initials" id="panel-initials">A</div>
+      <div>
+        <div class="name" style="display:flex; align-items:center;">
+          <span id="greeting-name">there</span>
+          <span class="role-badge" id="role-badge">Guest</span>
+        </div>
+        <div class="role">Welcome to Ankop</div>
+      </div>
+    </div>
+    <div class="shp-profile-menu">
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'My Profile')">👤 My profile</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('add-product.html', 'Add Product', 'seller')">👕 Seller Studio</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('my-orders.html', 'My Orders')">📦 My orders</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('wishlist.html', 'Wishlist')">♥ Wishlist</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'Account Settings')">⚙ Account Settings</a>
+      <a href="javascript:void(0)" id="logout-btn" onclick="confirmLogout()" style="color:var(--red);">🚪 Log out</a>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="pd-container">
+
+    <!-- Back Navigation -->
+    <div style="margin-bottom:16px;">
+      <a href="dashboard.html" style="font-size:13px; font-weight:700; color:var(--ink-soft); text-decoration:none;">← Back to Drops</a>
+    </div>
+
+    <!-- Product Main Grid -->
+    <div class="pd-grid">
+
+      <!-- Gallery Column -->
+      <div class="pd-gallery">
+        <div class="pd-main-img-wrap">
+          <img id="pd-main-image" src="" alt="Product Drop Image">
+        </div>
+        <div class="pd-thumbs" id="pd-thumbs-container"></div>
+      </div>
+
+      <!-- Specs & Purchase Column -->
+      <div>
+        <a href="#" class="pd-brand-link" id="pd-brand-name">🏢 Local Clothing Brand</a>
+        <h1 class="pd-title" id="pd-title">Loading drop details…</h1>
+
+        <div class="pd-price-row">
+          <span class="pd-price" id="pd-price">₱0.00</span>
+          <span class="pd-price-orig" id="pd-orig-price"></span>
+          <span class="pd-disc-badge" id="pd-disc-badge" style="display:none;"></span>
+        </div>
+
+        <div class="pd-rating-row">
+          <span style="color:var(--star);" id="pd-stars">★★★★★</span>
+          <span style="font-weight:700;" id="pd-rating-num">4.8</span>
+          <span>•</span>
+          <span id="pd-sold-count">0 sold</span>
+          <span>•</span>
+          <span style="color:var(--green); font-weight:700;">In Stock</span>
+        </div>
+
+        <!-- Size Selector -->
+        <div class="pd-section-label">Select Size <span class="pd-sizeguide-btn" id="pd-open-sizeguide" onclick="document.getElementById('sizeGuideOverlay').classList.add('active')">📐 Size Guide & Fit Calculator</span></div>
+        <div class="pd-chips" id="size-chips">
+          <div class="pd-chip active">S</div>
+          <div class="pd-chip">M</div>
+          <div class="pd-chip">L</div>
+          <div class="pd-chip">XL</div>
+        </div>
+
+        <!-- Voucher Claim Strip -->
+        <div class="pd-section-label">🎫 Available Vouchers</div>
+        <div class="pd-voucher-strip" id="pd-voucher-strip">
+          <div class="pd-voucher-tag" onclick="claimVoucherFromPD('PALIT100')">
+            🎟️ <span class="v-code">PALIT100</span> — ₱100 OFF
+          </div>
+          <div class="pd-voucher-tag" onclick="claimVoucherFromPD('FREESHIP')">
+            🚚 <span class="v-code">FREESHIP</span> — Free Shipping
+          </div>
+        </div>
+
+        <!-- Color Selector -->
+        <div class="pd-section-label">Select Color</div>
+        <div class="pd-chips" id="color-chips">
+          <div class="pd-chip active">Standard Wash</div>
+        </div>
+
+        <!-- Description Box -->
+        <div style="margin-top:20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 20px;">
+          <div class="pd-section-label">Fabric & Product Description</div>
+          <p id="pd-description" style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin:0; whitespace:pre-line;"></p>
+        </div>
+
+        <!-- Purchase Actions -->
+        <div class="pd-actions">
+          <button class="pd-btn-cart" id="pd-btn-cart">Add to Cart 🛍️</button>
+          <button class="pd-btn-buy" id="pd-btn-buy">Buy Now ⚡</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Verified Buyer Reviews Section -->
+    <div style="margin-top:40px;">
+      <div class="shp-section-head">
+        <h2><span class="flame">⭐</span> Verified Buyer Reviews</h2>
+      </div>
+
+      <div id="reviews-container"></div>
+    </div>
+
+  </div>
+
+  <!-- Size Guide & Fit Calculator Modal -->
+  <div class="sg-overlay" id="sizeGuideOverlay">
+    <div class="sg-modal">
+      <button class="sg-close" onclick="document.getElementById('sizeGuideOverlay').classList.remove('active')">&times;</button>
+      <h2>📐 Apparel Size Guide</h2>
+      <div class="sg-sub">All measurements in centimeters (cm). Lay garment flat and measure across.</div>
+
+      <table class="sg-table">
+        <thead>
+          <tr><th>Size</th><th>Chest (cm)</th><th>Shoulder (cm)</th><th>Length (cm)</th><th>Best For</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S</td><td>96–100</td><td>44</td><td>68</td><td>5'2"–5'4" / 50–60 kg</td></tr>
+          <tr><td>M</td><td>102–106</td><td>46</td><td>70</td><td>5'4"–5'7" / 60–70 kg</td></tr>
+          <tr class="sg-rec"><td>L ⭐</td><td>108–112</td><td>48</td><td>72</td><td>5'7"–5'9" / 70–80 kg</td></tr>
+          <tr><td>XL</td><td>114–118</td><td>50</td><td>74</td><td>5'9"–6'0" / 80–90 kg</td></tr>
+          <tr><td>2XL</td><td>120–124</td><td>52</td><td>76</td><td>6'0"+ / 90+ kg</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sg-fit-calc">
+        <h3>🤖 Find My Recommended Size</h3>
+        <div class="sg-fit-row">
+          <div style="flex:1;"><label>Height (cm)</label><input type="number" id="sg-height" placeholder="e.g. 170"></div>
+          <div style="flex:1;"><label>Weight (kg)</label><input type="number" id="sg-weight" placeholder="e.g. 68"></div>
+        </div>
+        <button onclick="calcFitSize()" style="width:100%; padding:12px; background:var(--terracotta); color:#FFF; border:none; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer;">Find My Size →</button>
+        <div class="sg-fit-result" id="sg-fit-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth-guard.js"></script>
+  <script src="../public/js/product-detail.js"></script>
+</body>
+
+</html>

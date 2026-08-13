@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review & Returns — Ankop</title>
+  <meta name="description" content="Rate your local Philippine purchase or submit a return request on Ankop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .shp-star-select {
+      display: flex;
+      gap: 8px;
+      font-size: 28px;
+      color: var(--ink-faint);
+      cursor: pointer;
+    }
+    .shp-star-select span.active {
+      color: var(--star);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="flex:1;"></div>
+      <a href="order-tracking.html" class="shp-icon-btn" title="Orders" style="text-decoration:none;">📦</a>
+    </div>
+  </div>
+
+  <div class="shp-main" style="max-width:680px;">
+    <h1 class="shp-page-title" id="page-title">⭐ Rate & Review</h1>
+
+    <div class="shp-cart-container" id="form-container">
+      <form id="action-form">
+        <!-- Review Section -->
+        <div id="review-section">
+          <div class="shp-form-group">
+            <label>Star Rating *</label>
+            <div class="shp-star-select" id="star-picker">
+              <span data-val="1">★</span>
+              <span data-val="2">★</span>
+              <span data-val="3">★</span>
+              <span data-val="4">★</span>
+              <span data-val="5" class="active">★</span>
+            </div>
+          </div>
+
+          <div class="shp-form-group">
+            <label for="review-comment">Your Review & Seller Feedback</label>
+            <textarea id="review-comment" rows="4" placeholder="Tell other Ankop buyers about item quality, sizing, craftsmanship, or seller service…"></textarea>
+          </div>
+        </div>
+
+        <!-- Return Section -->
+        <div id="return-section" style="display:none;">
+          <div class="shp-form-group">
+            <label for="return-reason">Reason for Return / Refund *</label>
+            <select id="return-reason">
+              <option value="Damaged or defective item">Damaged or defective item</option>
+              <option value="Item not as described">Item not as described</option>
+              <option value="Wrong item shipped">Wrong item shipped</option>
+              <option value="Size or fit issue">Size or fit issue</option>
+              <option value="Changed mind">Changed mind</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="shp-primary-btn" id="submit-btn" style="margin-top:16px;">Submit Review ➔</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/returns.js"></script>
+</body>
+
+</html>

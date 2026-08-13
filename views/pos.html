@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ankop POS — Point of Sale Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .pos-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .pos-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pos-header-banner {
+      background: var(--surface-dark);
+      color: #EDE6D6;
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .pos-header-title h1 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin: 0 0 4px;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pos-header-title p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(237,230,214,0.7);
+    }
+
+    .pos-badge {
+      background: var(--terracotta);
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pos-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pos-search-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .pos-search-input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.2s;
+    }
+
+    .pos-search-input:focus {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px var(--terracotta-light);
+      outline: none;
+    }
+
+    .pos-search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--ink-soft);
+    }
+
+    .pos-products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .pos-product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .pos-product-card:hover {
+      border-color: var(--terracotta);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+
+    .pos-product-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .pos-product-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.3;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      height: 36px;
+    }
+
+    .pos-variant-badge {
+      font-size: 11px;
+      background: var(--bg-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      display: inline-block;
+      align-self: flex-start;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .pos-product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .pos-product-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--terracotta);
+    }
+
+    .pos-product-stock {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pos-product-stock.low { color: var(--red); }
+    .pos-product-stock.ok { color: var(--green); }
+
+    /* Cart Column */
+    .pos-cart-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .pos-cart-items-list {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .pos-cart-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .pos-cart-item-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .pos-cart-item-meta {
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+
+    .pos-qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .pos-qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-qty-btn:hover {
+      background: var(--border-strong);
+    }
+
+    .pos-qty-val {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .pos-cart-item-price {
+      font-weight: 800;
+      font-size: 13.5px;
+      min-width: 70px;
+      text-align: right;
+    }
+
+    .pos-remove-btn {
+      color: var(--red);
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .pos-totals-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+
+    .pos-totals-row.grand {
+      border-top: 2px solid var(--ink);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .pos-input-group {
+      margin-bottom: 14px;
+    }
+
+    .pos-input-label {
+      font-size: 12px;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .pos-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pos-toggle-btn {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .pos-toggle-btn.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+
+    .pos-btn-submit {
+      width: 100%;
+      background: var(--terracotta);
+      color: #FFF;
+      border: none;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(217, 107, 67, 0.35);
+      transition: all 0.2s;
+    }
+
+    .pos-btn-submit:hover {
+      background: var(--terracotta-hover);
+      transform: translateY(-1px);
+    }
+
+    .pos-btn-submit:active {
+      transform: translateY(1px);
+    }
+
+    .pos-nav-btn {
+      background: var(--bg-soft);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .pos-nav-btn:hover {
+      background: var(--border-strong);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="font-family:var(--font-display); font-size:14px; letter-spacing:1px; color:var(--terracotta);">POS TERMINAL</div>
+      <a href="seller-dashboard.html" class="pos-nav-btn" style="padding: 6px 12px; font-size:12px;">🏪 Dashboard</a>
+    </div>
+  </div>
+
+  <div class="pos-container">
+    
+    <!-- Left Column: Product Catalog -->
+    <div>
+      <div class="pos-header-banner">
+        <div class="pos-header-title">
+          <h1>🖥️ POS Checkout Studio <span class="pos-badge">Active</span></h1>
+          <p id="pos-store-name">Loading store details...</p>
+        </div>
+        <div>
+          <a href="seller-dashboard.html" class="pos-nav-btn">🏪 Back to Seller Dashboard</a>
+        </div>
+      </div>
+
+      <div class="pos-card">
+        <div class="pos-search-wrapper">
+          <span class="pos-search-icon">🔍</span>
+          <input type="text" id="pos-search" class="pos-search-input" placeholder="Search products by title, SKU, size, or color...">
+        </div>
+
+        <div class="pos-products-grid" id="pos-products-list">
+          <!-- Populated by pos.js -->
+          <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--ink-soft);">
+            Loading store products...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Cart / Checkout -->
+    <div class="pos-cart-panel">
+      <div class="pos-card" style="position: sticky; top: 90px;">
+        <h2 style="font-family:var(--font-display); font-size:16px; margin: 0 0 16px; display:flex; justify-content:space-between;">
+          <span>🛒 In-Store Cart</span>
+          <span style="font-family:var(--font-body); font-size:13px; color:var(--ink-soft);" id="cart-item-count">0 items</span>
+        </h2>
+
+        <!-- Cart Items List -->
+        <div class="pos-cart-items-list" id="pos-cart-items">
+          <div style="text-align: center; padding: 30px 10px; color: var(--ink-soft); font-size:13px;">
+            Cart is empty. Click products on the left to add.
+          </div>
+        </div>
+
+        <!-- Order pricing details -->
+        <div style="margin-bottom: 16px;">
+          <div class="pos-totals-row">
+            <span>Subtotal</span>
+            <span id="pos-subtotal">₱0.00</span>
+          </div>
+
+          <div class="pos-input-group">
+            <label class="pos-input-label" for="pos-discount">Custom Discount (₱)</label>
+            <input type="number" id="pos-discount" class="shp-input" style="width:100%; padding: 8px 12px;" placeholder="0.00" min="0" value="0">
+          </div>
+
+          <div class="pos-totals-row grand">
+            <span>Grand Total</span>
+            <span id="pos-grand-total">₱0.00</span>
+          </div>
+        </div>
+
+        <!-- Payment Method Toggle -->
+        <div class="pos-input-group">
+          <label class="pos-input-label">Payment Method</label>
+          <div class="pos-toggle-group">
+            <button type="button" class="pos-toggle-btn active" id="btn-pay-cash" onclick="setPaymentMethod('cash')">💵 Cash Payment</button>
+            <button type="button" class="pos-toggle-btn" id="btn-pay-card" onclick="setPaymentMethod('card')">💳 Card Terminal</button>
+          </div>
+        </div>
+
+        <button type="button" class="pos-btn-submit" id="btn-pos-checkout" onclick="processCheckout()">
+          ⚡ Complete In-Store Transaction
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../public/js/auth-guard.js"></script>
+  <script src="../public/js/pos.js"></script>
+</body>
+</html>

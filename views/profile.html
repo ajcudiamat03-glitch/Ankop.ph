@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account — Ankop</title>
+    <meta name="description" content="Manage your Ankop account details, delivery address, security preferences, and orders.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../public/css/style.css">
+    <link rel="stylesheet" href="../public/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .prf-main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .prf-hero {
+            background: var(--surface-dark);
+            color: var(--bg);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .prf-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: var(--terracotta);
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 3px solid rgba(245, 241, 234, 0.2);
+        }
+
+        .prf-hero-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .prf-hero-name {
+            font-family: var(--font-display);
+            font-size: 22px;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+
+        .prf-hero-email {
+            font-size: 13.5px;
+            color: rgba(245, 241, 234, 0.75);
+        }
+
+        .prf-role-pill {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 3px 10px;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--indigo);
+            color: #fff;
+            border-radius: var(--radius-pill);
+            align-self: flex-start;
+        }
+
+        .prf-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .prf-stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .prf-stat-value {
+            font-family: var(--font-display);
+            font-size: 22px;
+            color: var(--ink);
+        }
+
+        .prf-stat-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 4px;
+        }
+
+        .prf-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .prf-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .prf-section-title {
+            font-family: var(--font-display);
+            font-size: 17px;
+            letter-spacing: -0.01em;
+        }
+
+        .prf-edit-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            padding: 6px 14px;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--terracotta);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .prf-edit-btn:hover {
+            background: var(--terracotta-light);
+        }
+
+        .prf-info-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prf-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            padding: 4px 0;
+        }
+
+        .prf-info-label {
+            font-weight: 600;
+            color: var(--ink-soft);
+        }
+
+        .prf-info-value {
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .prf-form {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .prf-form.active {
+            display: flex;
+        }
+
+        .prf-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .prf-field label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--ink-soft);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .prf-field input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            padding: 10px 16px;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            color: var(--ink);
+            outline: none;
+        }
+
+        .prf-field input:focus {
+            border-color: var(--terracotta);
+        }
+
+        .prf-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .prf-btn {
+            border: none;
+            border-radius: var(--radius-pill);
+            padding: 10px 18px;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .prf-btn-ghost {
+            background: var(--bg);
+            color: var(--ink-soft);
+        }
+
+        .prf-btn-primary {
+            background: var(--terracotta);
+            color: #fff;
+        }
+
+        .prf-btn-danger {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .prf-msg {
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+
+        .prf-msg.show {
+            display: block;
+        }
+
+        .prf-msg.success {
+            background: rgba(79, 122, 82, 0.14);
+            color: var(--green);
+        }
+
+        .prf-msg.error {
+            background: rgba(180, 80, 59, 0.14);
+            color: var(--red);
+        }
+
+        .prf-danger-zone {
+            background: rgba(180, 80, 59, 0.06);
+            border: 1px solid rgba(180, 80, 59, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .prf-danger-copy h3 {
+            font-family: var(--font-display);
+            font-size: 15px;
+            color: var(--red);
+            margin: 0 0 4px;
+        }
+
+        .prf-danger-copy p {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            margin: 0;
+        }
+
+        @media (max-width: 540px) {
+            .prf-form-row {
+                grid-template-columns: 1fr;
+            }
+            .prf-danger-zone {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Topbar Header -->
+    <div class="shp-topbar">
+        <div class="shp-topbar-row">
+            <button class="shp-icon-btn" id="back-btn" title="Back to storefront" style="text-decoration:none;">&larr;</button>
+            <a href="dashboard.html" id="topbar-logo" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+            <div style="flex:1;"></div>
+            <a href="dashboard.html" id="topbar-home-btn" class="shp-icon-btn" title="Home" style="text-decoration:none;">🏠</a>
+        </div>
+    </div>
+
+    <main class="prf-main">
+
+        <!-- Hero Card -->
+        <div class="prf-hero">
+            <div class="prf-avatar" id="hero-initials">A</div>
+            <div class="prf-hero-info">
+                <div class="prf-hero-name" id="hero-name">Ankop Member</div>
+                <div class="prf-hero-email" id="hero-email">member@ankop.ph</div>
+                <div id="hero-store-info" style="display:none; font-size:13.5px; font-weight:700; color:#E89A7A; margin-top:2px;"></div>
+                <span class="prf-role-pill" id="hero-role">Buyer</span>
+            </div>
+        </div>
+
+        <!-- Activity Quick Stats -->
+        <div class="prf-stats">
+            <div class="prf-stat-card">
+                <div class="prf-stat-value" id="stat-orders">0</div>
+                <div class="prf-stat-label" id="stat-label-orders">Orders</div>
+            </div>
+            <div class="prf-stat-card">
+                <div class="prf-stat-value" id="stat-wishlist">0</div>
+                <div class="prf-stat-label" id="stat-label-wishlist">Saved Finds</div>
+            </div>
+            <div class="prf-stat-card">
+                <div class="prf-stat-value" id="stat-reviews">0</div>
+                <div class="prf-stat-label" id="stat-label-reviews">Reviews</div>
+            </div>
+        </div>
+
+        <!-- 0. Store & Brand Settings Section (Displayed for Sellers) -->
+        <section class="prf-section" id="section-seller-store" style="display:none; border: 2px solid rgba(217, 107, 67, 0.35); background: #FFFBF7;">
+            <div class="prf-section-head">
+                <span class="prf-section-title" style="color:var(--terracotta); display:flex; align-items:center; gap:8px;">
+                    <span>🏪</span> Store & Brand Profile Settings
+                </span>
+                <button class="prf-edit-btn" id="store-edit-btn">Edit Store Info</button>
+            </div>
+            <div class="prf-section-body">
+                <div class="prf-info-rows" id="store-read">
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">Store / Shop Name</span>
+                        <span class="prf-info-value" id="read-store-name">Highminds PH</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">KYC Verification Status</span>
+                        <span class="prf-info-value" style="color:var(--green); font-weight:800;">🟢 VERIFIED SELLER STORE</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">Store Description</span>
+                        <span class="prf-info-value" id="read-store-desc">Official Streetwear & Apparel Store</span>
+                    </div>
+                    <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+                        <a href="seller-dashboard.html" class="prf-btn prf-btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">🏪 Open Seller Studio Dashboard ➔</a>
+                        <a href="seller-store.html" id="view-storefront-btn" class="prf-btn prf-btn-ghost" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">↗ View Public Storefront</a>
+                    </div>
+                </div>
+                <form class="prf-form" id="store-form" novalidate>
+                    <div class="prf-form-row">
+                        <div class="prf-field">
+                            <label for="edit-store-name">Store Name *</label>
+                            <input type="text" id="edit-store-name" name="store_name" placeholder="Highminds PH" required>
+                        </div>
+                        <div class="prf-field">
+                            <label for="edit-brand-name">Brand Name</label>
+                            <input type="text" id="edit-brand-name" name="brand_name" placeholder="Highminds Streetwear">
+                        </div>
+                    </div>
+                    <div class="prf-field">
+                        <label for="edit-store-desc">Store Tagline / Description</label>
+                        <input type="text" id="edit-store-desc" name="store_desc" placeholder="Describe your clothing brand & products…">
+                    </div>
+                    <div class="prf-msg" id="store-msg"></div>
+                    <div class="prf-form-actions">
+                        <button type="button" class="prf-btn prf-btn-ghost" id="store-cancel-btn">Cancel</button>
+                        <button type="submit" class="prf-btn prf-btn-primary" id="store-save-btn">Save Store Settings</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 1. Personal Info Section -->
+        <section class="prf-section" id="section-info">
+            <div class="prf-section-head">
+                <span class="prf-section-title">1. Personal Information</span>
+                <button class="prf-edit-btn" id="info-edit-btn">Edit Details</button>
+            </div>
+            <div class="prf-section-body">
+                <div class="prf-info-rows" id="info-read">
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">Full Name</span>
+                        <span class="prf-info-value" id="read-name">&mdash;</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">Email Address</span>
+                        <span class="prf-info-value" id="read-email">&mdash;</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">Contact Phone</span>
+                        <span class="prf-info-value" id="read-phone">&mdash;</span>
+                    </div>
+                </div>
+                <form class="prf-form" id="info-form" novalidate>
+                    <div class="prf-form-row">
+                        <div class="prf-field">
+                            <label for="edit-name">Full Name *</label>
+                            <input type="text" id="edit-name" name="name" placeholder="Juan Dela Cruz" required>
+                        </div>
+                        <div class="prf-field">
+                            <label for="edit-phone">Phone Number</label>
+                            <input type="tel" id="edit-phone" name="phone" placeholder="09171234567">
+                        </div>
+                    </div>
+                    <div class="prf-field">
+                        <label for="edit-email">Email Address *</label>
+                        <input type="email" id="edit-email" name="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="prf-msg" id="info-msg"></div>
+                    <div class="prf-form-actions">
+                        <button type="button" class="prf-btn prf-btn-ghost" id="info-cancel-btn">Cancel</button>
+                        <button type="submit" class="prf-btn prf-btn-primary" id="info-save-btn">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. Delivery Address Section -->
+        <section class="prf-section" id="section-address">
+            <div class="prf-section-head">
+                <span class="prf-section-title">2. Default Shipping Address</span>
+                <button class="prf-edit-btn" id="addr-edit-btn">Edit Address</button>
+            </div>
+            <div class="prf-section-body">
+                <div class="prf-info-rows" id="addr-read">
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">House / Barangay</span>
+                        <span class="prf-info-value" id="read-street">&mdash;</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">City / Municipality</span>
+                        <span class="prf-info-value" id="read-city">&mdash;</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">Province / Region</span>
+                        <span class="prf-info-value" id="read-province">&mdash;</span>
+                    </div>
+                    <div class="prf-info-row">
+                        <span class="prf-info-label">ZIP Code</span>
+                        <span class="prf-info-value" id="read-zip">&mdash;</span>
+                    </div>
+                </div>
+                <form class="prf-form" id="addr-form" novalidate>
+                    <div class="prf-field">
+                        <label for="edit-street">Street / House / Barangay</label>
+                        <input type="text" id="edit-street" name="street" placeholder="123 Sampaguita St, Brgy. Mabini">
+                    </div>
+                    <div class="prf-form-row">
+                        <div class="prf-field">
+                            <label for="edit-city">City / Municipality</label>
+                            <input type="text" id="edit-city" name="city" placeholder="Quezon City">
+                        </div>
+                        <div class="prf-field">
+                            <label for="edit-province">Province / Region</label>
+                            <input type="text" id="edit-province" name="province" placeholder="Metro Manila">
+                        </div>
+                    </div>
+                    <div class="prf-field" style="max-width:180px;">
+                        <label for="edit-zip">ZIP Code</label>
+                        <input type="text" id="edit-zip" name="zip" placeholder="1100" maxlength="10">
+                    </div>
+                    <div class="prf-msg" id="addr-msg"></div>
+                    <div class="prf-form-actions">
+                        <button type="button" class="prf-btn prf-btn-ghost" id="addr-cancel-btn">Cancel</button>
+                        <button type="submit" class="prf-btn prf-btn-primary" id="addr-save-btn">Save Address</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. Password & Security Section -->
+        <section class="prf-section" id="section-password">
+            <div class="prf-section-head">
+                <span class="prf-section-title">3. Account Security</span>
+                <button class="prf-edit-btn" id="pw-edit-btn">Change Password</button>
+            </div>
+            <div class="prf-section-body">
+                <div id="pw-read" style="font-size:13.5px; color:var(--ink-soft);">
+                    Password status: Security active (Last updated: <strong id="read-pw-date">&mdash;</strong>)
+                </div>
+                <form class="prf-form" id="pw-form" novalidate>
+                    <div class="prf-field">
+                        <label for="edit-current-pw">Current Password *</label>
+                        <input type="password" id="edit-current-pw" name="currentPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="prf-form-row">
+                        <div class="prf-field">
+                            <label for="edit-new-pw">New Password *</label>
+                            <input type="password" id="edit-new-pw" name="newPassword" placeholder="At least 8 characters" required minlength="8">
+                        </div>
+                        <div class="prf-field">
+                            <label for="edit-confirm-pw">Confirm New Password *</label>
+                            <input type="password" id="edit-confirm-pw" name="confirmPassword" placeholder="Repeat new password" required>
+                        </div>
+                    </div>
+                    <div class="prf-msg" id="pw-msg"></div>
+                    <div class="prf-form-actions">
+                        <button type="button" class="prf-btn prf-btn-ghost" id="pw-cancel-btn">Cancel</button>
+                        <button type="submit" class="prf-btn prf-btn-primary" id="pw-save-btn">Update Password</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Danger Zone -->
+        <div class="prf-danger-zone">
+            <div class="prf-danger-copy">
+                <h3>Delete Account</h3>
+                <p>Permanently remove your account, saved items, and address history from Ankop.</p>
+            </div>
+            <button class="prf-btn prf-btn-danger" id="delete-account-btn">Delete Account</button>
+        </div>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="shp-tabbar">
+        <a href="dashboard.html" id="nav-home-tab" class="shp-tab" style="text-decoration:none;">
+            <span class="tab-icon">🏠</span>Home
+        </a>
+        <a href="cart.html" class="shp-tab" style="text-decoration:none;">
+            <span class="tab-icon">🛍️</span>Cart
+        </a>
+        <a href="my-orders.html" class="shp-tab" style="text-decoration:none;">
+            <span class="tab-icon">📦</span>Orders
+        </a>
+        <a href="profile.html" class="shp-tab active" style="text-decoration:none;">
+            <span class="tab-icon">👤</span>Profile
+        </a>
+    </nav>
+
+    <script src="../public/js/ankop-storage.js"></script>
+    <script src="../public/js/auth-guard.js"></script>
+    <script>
+        function showSweetToast(icon, title, text = '') {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: icon,
+                    title: title,
+                    text: text,
+                    toast: true,
+                    position: 'top-end',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        function showMsg(el, text, type) {
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'prf-msg show ' + type;
+        }
+        function hideMsg(el) { if (el) el.className = 'prf-msg'; }
+        function setLoading(btn, isLoading, defaultText) {
+            if (!btn) return;
+            btn.disabled = isLoading;
+            btn.textContent = isLoading ? 'Processing…' : defaultText;
+        }
+        function initials(name) {
+            if (!name) return 'A';
+            return name.trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
+        }
+        function peso(val) {
+            return '₱' + Number(val || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+        }
+        function toggleSection(readEl, formEl, editBtn, editLabel, cancelLabel) {
+            var isEditing = formEl.classList.contains('active');
+            if (isEditing) {
+                formEl.classList.remove('active');
+                readEl.style.display = '';
+                editBtn.textContent = editLabel;
+            } else {
+                readEl.style.display = 'none';
+                formEl.classList.add('active');
+                editBtn.textContent = cancelLabel;
+            }
+        }
+
+        function loadProfile() {
+            try {
+                var sessionRes = AnkopStorage.getCurrentSession();
+                var user = sessionRes.user || {
+                    name: 'Administrator', email: 'admin@ankop.ph', role: 'admin',
+                    address: {}
+                };
+
+                if (user.role === 'seller') {
+                    var sellerDash = AnkopStorage.getSellerDashboard();
+                    if (sellerDash && sellerDash.stats) {
+                        user.sellerStats = sellerDash.stats;
+                    }
+                } else if (user.role === 'buyer') {
+                    var ordersRes = AnkopStorage.getMyOrders();
+                    var wishlistRes = AnkopStorage.getWishlist();
+                    user.stats = {
+                        orders: ordersRes.orders ? ordersRes.orders.length : 0,
+                        wishlist: wishlistRes.items ? wishlistRes.items.length : 0,
+                        reviews: 1
+                    };
+                }
+
+                applyProfile(user);
+            } catch (e) {
+                applyProfile({
+                    name: 'Administrator', email: 'admin@ankop.ph', role: 'admin',
+                    address: {}
+                });
+            }
+        }
+
+        function applyProfile(d) {
+            var name = d.name || 'Ankop Member';
+            var email = d.email || '';
+            var phone = d.phone || '\u2014';
+            var role = d.role || 'buyer';
+            var isAdmin = (role === 'admin');
+            var isSeller = (role === 'seller');
+            var storeName = d.store_name || (isSeller ? 'Highminds PH' : '');
+            var storeDesc = d.store_desc || 'Premium Philippine Streetwear & Heavyweight Apparel';
+            var brandName = d.brand_name || storeName;
+            var addr = d.address || {};
+
+            document.getElementById('hero-initials').textContent = initials(name);
+            document.getElementById('hero-name').textContent = name;
+            document.getElementById('hero-email').textContent = email;
+            document.getElementById('hero-role').textContent = role.toUpperCase();
+
+            var backBtn = document.getElementById('back-btn');
+            var logoEl = document.getElementById('topbar-logo');
+            var homeBtn = document.getElementById('topbar-home-btn');
+            var navHomeTab = document.getElementById('nav-home-tab');
+            var navCartTab = document.getElementById('nav-cart-tab');
+            var navOrdersTab = document.getElementById('nav-orders-tab');
+            var sellerStoreSec = document.getElementById('section-seller-store');
+            var heroStoreInfo = document.getElementById('hero-store-info');
+            var statsContainer = document.getElementById('prf-stats-container');
+
+            if (isAdmin) {
+                if (backBtn) backBtn.title = 'Back to Admin Console';
+                if (logoEl) {
+                    logoEl.href = 'admin.html';
+                    logoEl.innerHTML = 'ANKOP <span class="role-badge-admin" style="font-size:10px; padding:2px 6px; background:#B4503B; color:#fff; border-radius:4px; margin-left:4px; font-weight:700;">ADMIN</span>';
+                }
+                if (homeBtn) {
+                    homeBtn.href = 'admin.html';
+                    homeBtn.title = 'Admin Console';
+                    homeBtn.textContent = '📊';
+                }
+                if (heroStoreInfo) heroStoreInfo.style.display = 'none';
+                if (sellerStoreSec) sellerStoreSec.style.display = 'none';
+                if (statsContainer) statsContainer.style.display = 'none';
+
+                if (navHomeTab) {
+                    navHomeTab.href = 'admin.html';
+                    navHomeTab.innerHTML = '<span class="tab-icon">📊</span>Console';
+                }
+                if (navCartTab) navCartTab.style.display = 'none';
+                if (navOrdersTab) navOrdersTab.style.display = 'none';
+
+            } else if (isSeller) {
+                if (backBtn) backBtn.title = 'Back to Seller Dashboard';
+                if (heroStoreInfo) {
+                    heroStoreInfo.style.display = 'block';
+                    heroStoreInfo.textContent = '🏪 Store: ' + storeName;
+                }
+                if (sellerStoreSec) sellerStoreSec.style.display = 'block';
+                if (statsContainer) statsContainer.style.display = 'grid';
+
+                document.getElementById('read-store-name').textContent = storeName;
+                document.getElementById('read-store-desc').textContent = storeDesc;
+                document.getElementById('edit-store-name').value = storeName;
+                document.getElementById('edit-brand-name').value = brandName;
+                document.getElementById('edit-store-desc').value = storeDesc;
+
+                var viewStoreBtn = document.getElementById('view-storefront-btn');
+                if (viewStoreBtn) {
+                    viewStoreBtn.href = 'seller-store.html?seller_id=' + (d.id || 2);
+                }
+
+                if (navHomeTab) {
+                    navHomeTab.href = 'seller-dashboard.html';
+                    navHomeTab.innerHTML = '<span class="tab-icon">🏪</span>Studio';
+                }
+                if (navCartTab) navCartTab.style.display = 'none';
+                if (navOrdersTab) navOrdersTab.style.display = '';
+
+                var sStats = d.sellerStats || { totalRevenue: 48500, activeListings: 4, pendingReviews: 1 };
+                document.getElementById('stat-orders').textContent = peso(sStats.totalRevenue || 0);
+                document.getElementById('stat-label-orders').textContent = 'Store Revenue';
+                document.getElementById('stat-wishlist').textContent = sStats.activeListings != null ? sStats.activeListings : 0;
+                document.getElementById('stat-label-wishlist').textContent = 'Active Listings';
+                document.getElementById('stat-reviews').textContent = sStats.pendingReviews != null ? sStats.pendingReviews : 0;
+                document.getElementById('stat-label-reviews').textContent = 'Pending Reviews';
+            } else {
+                if (backBtn) backBtn.title = 'Back to storefront';
+                if (heroStoreInfo) heroStoreInfo.style.display = 'none';
+                if (sellerStoreSec) sellerStoreSec.style.display = 'none';
+                if (statsContainer) statsContainer.style.display = 'grid';
+
+                if (navHomeTab) {
+                    navHomeTab.href = 'dashboard.html';
+                    navHomeTab.innerHTML = '<span class="tab-icon">🏠</span>Home';
+                }
+                if (navCartTab) navCartTab.style.display = '';
+                if (navOrdersTab) navOrdersTab.style.display = '';
+
+                var stats = d.stats || {};
+                document.getElementById('stat-orders').textContent = stats.orders != null ? stats.orders : 0;
+                document.getElementById('stat-label-orders').textContent = 'Orders';
+                document.getElementById('stat-wishlist').textContent = stats.wishlist != null ? stats.wishlist : 0;
+                document.getElementById('stat-label-wishlist').textContent = 'Saved Finds';
+                document.getElementById('stat-reviews').textContent = stats.reviews != null ? stats.reviews : 0;
+                document.getElementById('stat-label-reviews').textContent = 'Reviews';
+            }
+
+            document.getElementById('read-name').textContent = name;
+            document.getElementById('read-email').textContent = email;
+            document.getElementById('read-phone').textContent = phone;
+
+            document.getElementById('edit-name').value = name;
+            document.getElementById('edit-email').value = email;
+            document.getElementById('edit-phone').value = d.phone || '';
+
+            document.getElementById('read-street').textContent = addr.street || '\u2014';
+            document.getElementById('read-city').textContent = addr.city || '\u2014';
+            document.getElementById('read-province').textContent = addr.province || '\u2014';
+            document.getElementById('read-zip').textContent = addr.zip || '\u2014';
+
+            document.getElementById('edit-street').value = addr.street || '';
+            document.getElementById('edit-city').value = addr.city || '';
+            document.getElementById('edit-province').value = addr.province || '';
+            document.getElementById('edit-zip').value = addr.zip || '';
+
+            document.getElementById('read-pw-date').textContent = d.passwordChangedAt
+                ? new Date(d.passwordChangedAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })
+                : 'Never updated';
+        }
+
+        document.getElementById('back-btn').addEventListener('click', function () {
+            var sessionRes = AnkopStorage.getCurrentSession();
+            var user = sessionRes && sessionRes.user ? sessionRes.user : null;
+            if (user && user.role === 'admin') {
+                window.location.href = 'admin.html';
+            } else if (user && user.role === 'seller') {
+                window.location.href = 'seller-dashboard.html';
+            } else {
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        // Store Profile Form for Sellers
+        var storeEditBtn = document.getElementById('store-edit-btn');
+        var storeRead = document.getElementById('store-read');
+        var storeForm = document.getElementById('store-form');
+        var storeCancelBtn = document.getElementById('store-cancel-btn');
+        var storeMsg = document.getElementById('store-msg');
+
+        if (storeEditBtn && storeForm) {
+            storeEditBtn.addEventListener('click', function () { toggleSection(storeRead, storeForm, storeEditBtn, 'Edit Store Info', 'Cancel'); hideMsg(storeMsg); });
+            storeCancelBtn.addEventListener('click', function () { toggleSection(storeRead, storeForm, storeEditBtn, 'Edit Store Info', 'Cancel'); hideMsg(storeMsg); });
+
+            storeForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var saveBtn = document.getElementById('store-save-btn');
+                setLoading(saveBtn, true, 'Save Store Settings');
+                hideMsg(storeMsg);
+
+                var payload = {
+                    store_name: document.getElementById('edit-store-name').value.trim(),
+                    brand_name: document.getElementById('edit-brand-name').value.trim() || document.getElementById('edit-store-name').value.trim(),
+                    store_desc: document.getElementById('edit-store-desc').value.trim()
+                };
+
+                try {
+                    var data = AnkopStorage.updateProfile(payload);
+                    if (!data.ok) throw new Error(data.message || 'Could not save store settings.');
+
+                    document.getElementById('read-store-name').textContent = payload.store_name;
+                    document.getElementById('read-store-desc').textContent = payload.store_desc || 'No description provided';
+                    var heroStoreInfo = document.getElementById('hero-store-info');
+                    if (heroStoreInfo) heroStoreInfo.textContent = '🏪 Store: ' + payload.store_name;
+
+                    showSweetToast('success', 'Store Updated! 🏪', 'Store & brand details saved.');
+                    showMsg(storeMsg, '✓ Store profile updated successfully!', 'success');
+                    setTimeout(function () { toggleSection(storeRead, storeForm, storeEditBtn, 'Edit Store Info', 'Cancel'); hideMsg(storeMsg); }, 1200);
+                } catch (err) {
+                    showSweetToast('error', 'Update Failed', err.message || 'Could not save store info.');
+                    showMsg(storeMsg, err.message || 'Error updating store info.', 'error');
+                } finally {
+                    setLoading(saveBtn, false, 'Save Store Settings');
+                }
+            });
+        }
+
+        // Personal Info Form
+        var infoEditBtn = document.getElementById('info-edit-btn');
+        var infoRead = document.getElementById('info-read');
+        var infoForm = document.getElementById('info-form');
+        var infoCancelBtn = document.getElementById('info-cancel-btn');
+        var infoMsg = document.getElementById('info-msg');
+
+        infoEditBtn.addEventListener('click', function () { toggleSection(infoRead, infoForm, infoEditBtn, 'Edit Details', 'Cancel'); hideMsg(infoMsg); });
+        infoCancelBtn.addEventListener('click', function () { toggleSection(infoRead, infoForm, infoEditBtn, 'Edit Details', 'Cancel'); hideMsg(infoMsg); });
+
+        infoForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var saveBtn = document.getElementById('info-save-btn');
+            setLoading(saveBtn, true, 'Save Changes');
+            hideMsg(infoMsg);
+            var payload = {
+                name: document.getElementById('edit-name').value.trim(),
+                email: document.getElementById('edit-email').value.trim(),
+                phone: document.getElementById('edit-phone').value.trim() || null
+            };
+            try {
+                var data = AnkopStorage.updateProfile(payload);
+                if (!data.ok) throw new Error(data.message || 'Could not save changes.');
+                document.getElementById('read-name').textContent = payload.name;
+                document.getElementById('read-email').textContent = payload.email;
+                document.getElementById('read-phone').textContent = payload.phone || '\u2014';
+                document.getElementById('hero-name').textContent = payload.name;
+                document.getElementById('hero-email').textContent = payload.email;
+                document.getElementById('hero-initials').textContent = initials(payload.name);
+                showSweetToast('success', 'Profile Updated', 'Personal information saved successfully.');
+                showMsg(infoMsg, '✓ Ankop profile updated successfully!', 'success');
+                setTimeout(function () { toggleSection(infoRead, infoForm, infoEditBtn, 'Edit Details', 'Cancel'); hideMsg(infoMsg); }, 1200);
+            } catch (err) {
+                showSweetToast('error', 'Update Failed', err.message || 'Could not save changes.');
+                showMsg(infoMsg, err.message || 'Error saving changes.', 'error');
+            } finally {
+                setLoading(saveBtn, false, 'Save Changes');
+            }
+        });
+
+        // Address Form
+        var addrEditBtn = document.getElementById('addr-edit-btn');
+        var addrRead = document.getElementById('addr-read');
+        var addrForm = document.getElementById('addr-form');
+        var addrCancelBtn = document.getElementById('addr-cancel-btn');
+        var addrMsg = document.getElementById('addr-msg');
+
+        addrEditBtn.addEventListener('click', function () { toggleSection(addrRead, addrForm, addrEditBtn, 'Edit Address', 'Cancel'); hideMsg(addrMsg); });
+        addrCancelBtn.addEventListener('click', function () { toggleSection(addrRead, addrForm, addrEditBtn, 'Edit Address', 'Cancel'); hideMsg(addrMsg); });
+
+        addrForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var saveBtn = document.getElementById('addr-save-btn');
+            setLoading(saveBtn, true, 'Save Address');
+            hideMsg(addrMsg);
+            var payload = {
+                address: {
+                    street: document.getElementById('edit-street').value.trim() || null,
+                    city: document.getElementById('edit-city').value.trim() || null,
+                    province: document.getElementById('edit-province').value.trim() || null,
+                    zip: document.getElementById('edit-zip').value.trim() || null
+                }
+            };
+            try {
+                var data = AnkopStorage.updateProfile(payload);
+                if (!data.ok) throw new Error(data.message || 'Could not save address.');
+                var a = payload.address;
+                document.getElementById('read-street').textContent = a.street || '\u2014';
+                document.getElementById('read-city').textContent = a.city || '\u2014';
+                document.getElementById('read-province').textContent = a.province || '\u2014';
+                document.getElementById('read-zip').textContent = a.zip || '\u2014';
+                showSweetToast('success', 'Address Saved', 'Default shipping address updated.');
+                showMsg(addrMsg, '✓ Shipping address saved!', 'success');
+                setTimeout(function () { toggleSection(addrRead, addrForm, addrEditBtn, 'Edit Address', 'Cancel'); hideMsg(addrMsg); }, 1200);
+            } catch (err) {
+                showSweetToast('error', 'Address Save Failed', err.message || 'Could not save address.');
+                showMsg(addrMsg, err.message || 'Error saving address.', 'error');
+            } finally {
+                setLoading(saveBtn, false, 'Save Address');
+            }
+        });
+
+        // Password Form
+        var pwEditBtn = document.getElementById('pw-edit-btn');
+        var pwRead = document.getElementById('pw-read');
+        var pwForm = document.getElementById('pw-form');
+        var pwCancelBtn = document.getElementById('pw-cancel-btn');
+        var pwMsg = document.getElementById('pw-msg');
+
+        pwEditBtn.addEventListener('click', function () { toggleSection(pwRead, pwForm, pwEditBtn, 'Change Password', 'Cancel'); hideMsg(pwMsg); });
+        pwCancelBtn.addEventListener('click', function () { toggleSection(pwRead, pwForm, pwEditBtn, 'Change Password', 'Cancel'); hideMsg(pwMsg); });
+
+        pwForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var saveBtn = document.getElementById('pw-save-btn');
+            var currPw = document.getElementById('edit-current-pw').value;
+            var newPw = document.getElementById('edit-new-pw').value;
+            var confPw = document.getElementById('edit-confirm-pw').value;
+
+            if (newPw.length < 8) {
+                showSweetToast('warning', 'Password Too Short', 'Must be at least 8 characters.');
+                showMsg(pwMsg, 'New password must be at least 8 characters.', 'error');
+                return;
+            }
+            if (newPw !== confPw) {
+                showSweetToast('error', 'Password Mismatch', 'Passwords do not match.');
+                showMsg(pwMsg, 'Passwords do not match.', 'error');
+                return;
+            }
+            setLoading(saveBtn, true, 'Update Password');
+            hideMsg(pwMsg);
+            try {
+                var data = await AnkopStorage.changePassword(currPw, newPw);
+                if (!data.ok) throw new Error(data.message || 'Could not update password.');
+                showSweetToast('success', 'Password Updated', 'Your security settings have been saved.');
+                showMsg(pwMsg, '✓ Password updated successfully!', 'success');
+                pwForm.reset();
+                document.getElementById('read-pw-date').textContent = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+                setTimeout(function () { toggleSection(pwRead, pwForm, pwEditBtn, 'Change Password', 'Cancel'); hideMsg(pwMsg); }, 1400);
+            } catch (err) {
+                showSweetToast('error', 'Update Error', err.message || 'Could not update password.');
+                showMsg(pwMsg, err.message || 'Error updating password.', 'error');
+            } finally {
+                setLoading(saveBtn, false, 'Update Password');
+            }
+        });
+
+        // Delete account confirmation modal
+        document.getElementById('delete-account-btn').addEventListener('click', async function () {
+            if (typeof Swal !== 'undefined') {
+                const result = await Swal.fire({
+                    title: 'Delete Ankop Account?',
+                    text: 'Are you sure you want to permanently delete your account? This action cannot be undone.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#B4503B',
+                    cancelButtonColor: '#1C1912',
+                    confirmButtonText: 'Yes, Delete Account',
+                    cancelButtonText: 'Keep My Account'
+                });
+                if (!result.isConfirmed) return;
+            } else {
+                if (!window.confirm('Are you sure you want to delete your account?')) return;
+            }
+
+            AnkopStorage.deleteAccount();
+            window.location.href = 'login.html';
+        });
+
+        loadProfile();
+    </script>
+</body>
+
+</html>

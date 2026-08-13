@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Ankop Multi-Brand Clothing Marketplace</title>
+  <meta name="description" content="Ankop Admin Console — Manage clothing brands, verified sellers, user accounts, orders, payouts, and marketplace analytics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    /* Admin Console Layout Customizations */
+    .shp-admin-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 920px) {
+      .shp-admin-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .shp-admin-sidebar {
+        display: none;
+      }
+    }
+
+    .shp-admin-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      height: fit-content;
+      position: sticky;
+      top: 84px;
+    }
+
+    .shp-admin-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .shp-admin-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .shp-admin-nav-item:hover,
+    .shp-admin-nav-item.active {
+      background: var(--surface-alt);
+      color: var(--terracotta);
+    }
+
+    .shp-admin-nav-item .badge {
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .shp-admin-panel {
+      display: none;
+    }
+
+    .shp-admin-panel.active {
+      display: block;
+    }
+
+    .shp-admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .shp-admin-head h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .shp-admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+    }
+
+    .shp-admin-table th,
+    .shp-admin-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shp-admin-table th {
+      background: var(--surface-alt);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+
+    .role-badge-admin {
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 8px;
+      margin-left: 6px;
+    }
+
+    .shp-trend-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(79, 122, 82, 0.12);
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <a href="admin.html" class="shp-logo" style="text-decoration:none;">
+        ANKOP <span class="role-badge-admin">ADMIN</span>
+      </a>
+
+      <div class="shp-search">
+        <span class="icon">🔍</span>
+        <input type="text" id="admin-search-input" placeholder="Search sellers, users, orders, or clothing listings…">
+      </div>
+
+      <button class="shp-avatar-btn" title="Admin Profile" style="margin-left:auto;"
+        onclick="document.getElementById('profilePanel').style.display = document.getElementById('profilePanel').style.display === 'block' ? 'none' : 'block'">
+        <span id="greeting-name-avatar">A</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Dropdown Menu Panel -->
+  <div class="shp-profile-panel" id="profilePanel" style="display:none;">
+    <div class="who">
+      <div class="initials" id="panel-initials">A</div>
+      <div>
+        <div class="name" style="display:flex; align-items:center;">
+          <span id="greeting-name">Administrator</span>
+          <span class="role-badge" id="role-badge">Admin</span>
+        </div>
+        <div class="role">Platform Administrator</div>
+      </div>
+    </div>
+    <div class="shp-profile-menu">
+      <a href="admin.html" style="font-weight:700; color:var(--terracotta);">📊 Admin Console</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'My Profile')">👤 My Profile</a>
+      <a href="javascript:void(0)" onclick="navigateProtected('profile.html', 'Account Settings')">⚙ Account Settings</a>
+      <a href="javascript:void(0)" id="logout-btn" onclick="confirmLogout()" style="color:var(--red);">🚪 Log out</a>
+    </div>
+  </div>
+
+  <!-- Admin Console Main Layout -->
+  <div class="shp-admin-shell">
+
+    <!-- Desktop Navigation Sidebar -->
+    <aside class="shp-admin-sidebar">
+      <nav class="shp-admin-nav">
+        <div class="shp-admin-nav-item active" data-tab="overview" onclick="switchTab('overview')">
+          <span>📊 Overview</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="pending-products" onclick="switchTab('pending-products')">
+          <span>📝 Product Review Queue</span>
+          <span class="badge" id="badge-pending-products-count">0</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="sellers" onclick="switchTab('sellers')">
+          <span>🏢 Seller Approvals</span>
+          <span class="badge" id="badge-pending-count">0</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="orders" onclick="switchTab('orders')">
+          <span>📦 Orders</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="flagged" onclick="switchTab('flagged')">
+          <span>🚨 Flagged Items</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="users" onclick="switchTab('users')">
+          <span>👥 User Directory</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="categories" onclick="switchTab('categories')">
+          <span>🏷️ Clothing Categories</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="promos" onclick="switchTab('promos')">
+          <span>🎟️ Promo Codes</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="payouts" onclick="switchTab('payouts')">
+          <span>💰 Seller Payouts</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="disputes" onclick="switchTab('disputes')">
+          <span>⚖️ Support & Disputes</span>
+        </div>
+        <div class="shp-admin-nav-item" data-tab="audit" onclick="switchTab('audit')">
+          <span>📋 Activity Log</span>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content Panels Container -->
+    <main class="shp-admin-content">
+
+      <!-- Panel 1: Overview & Analytics -->
+      <section class="shp-admin-panel active" id="panel-overview">
+        <div class="shp-admin-head">
+          <div>
+            <h2>Admin Dashboard Overview</h2>
+            <p style="font-size:13px; color:var(--ink-soft); margin:2px 0 0;">Ankop Philippine Multi-Brand Clothing Platform</p>
+          </div>
+          <div class="shp-trend-indicator">
+            <span>▲ +18.4%</span> vs last week
+          </div>
+        </div>
+
+        <!-- KPI Stats Grid -->
+        <div class="shp-stats-grid">
+          <div class="shp-stat-card pink">
+            <span class="label">Platform Revenue</span>
+            <span class="value" id="stat-revenue">₱0.00</span>
+          </div>
+          <div class="shp-stat-card marigold">
+            <span class="label">Total Users</span>
+            <span class="value" id="stat-users">0</span>
+          </div>
+          <div class="shp-stat-card teal">
+            <span class="label">Registered Sellers</span>
+            <span class="value" id="stat-sellers">0</span>
+          </div>
+          <div class="shp-stat-card">
+            <span class="label">Total Orders</span>
+            <span class="value" id="stat-orders">0</span>
+          </div>
+          <div class="shp-stat-card marigold">
+            <span class="label">Pending Approvals</span>
+            <span class="value" id="stat-pending">0</span>
+          </div>
+          <div class="shp-stat-card pink">
+            <span class="label">Active Listings</span>
+            <span class="value" id="stat-listings">0</span>
+          </div>
+        </div>
+
+        <!-- Analytics Chart Grid -->
+        <div class="ank-analytics-grid">
+          <div class="ank-analytics-card">
+            <h3>Weekly Orders & Volume <span>This Week</span></h3>
+            <div class="ank-chart-bars">
+              <div class="ank-chart-col"><div class="ank-chart-bar" style="height:45%;"></div><span class="ank-chart-label">Mon</span></div>
+              <div class="ank-chart-col"><div class="ank-chart-bar" style="height:60%;"></div><span class="ank-chart-label">Tue</span></div>
+              <div class="ank-chart-col"><div class="ank-chart-bar" style="height:35%;"></div><span class="ank-chart-label">Wed</span></div>
+              <div class="ank-chart-col"><div class="ank-chart-bar" style="height:75%;"></div><span class="ank-chart-label">Thu</span></div>
+              <div class="ank-chart-col"><div class="ank-chart-bar" style="height:90%;"></div><span class="ank-chart-label">Fri</span></div>
+              <div class="ank-chart-col"><div class="ank-chart-bar highlight" style="height:100%;"></div><span class="ank-chart-label">Sat</span></div>
+              <div class="ank-chart-col"><div class="ank-chart-bar" style="height:80%;"></div><span class="ank-chart-label">Sun</span></div>
+            </div>
+          </div>
+
+          <div class="ank-analytics-card">
+            <h3>Low Stock Inventory Alert</h3>
+            <div id="low-stock-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel: Pending Product Listings Review -->
+      <section class="shp-admin-panel" id="panel-pending-products">
+        <div class="shp-admin-head">
+          <div>
+            <h2>Product Review Queue</h2>
+            <p style="font-size:13px; color:var(--ink-soft); margin:2px 0 0;">Seller-submitted product listings awaiting your approval before going live on the marketplace.</p>
+          </div>
+        </div>
+        <div id="pending-products-list"></div>
+      </section>
+
+      <!-- Panel 2: Pending Seller Approvals -->
+      <section class="shp-admin-panel" id="panel-sellers">
+        <div class="shp-admin-head">
+          <h2>Pending Seller Store Verification</h2>
+        </div>
+        <div id="pending-sellers-list"></div>
+      </section>
+
+      <!-- Panel 3: All Orders -->
+      <section class="shp-admin-panel" id="panel-orders">
+        <div class="shp-admin-head">
+          <h2>Platform Orders & Fulfillment</h2>
+        </div>
+        <div id="admin-orders-list"></div>
+      </section>
+
+      <!-- Panel 4: Flagged Items -->
+      <section class="shp-admin-panel" id="panel-flagged">
+        <div class="shp-admin-head">
+          <h2>Flagged Products & Moderation Queue</h2>
+        </div>
+        <div id="flagged-products-list"></div>
+      </section>
+
+      <!-- Panel 5: User Management -->
+      <section class="shp-admin-panel" id="panel-users">
+        <div class="shp-admin-head">
+          <h2>User Directory & Access Control</h2>
+        </div>
+        <table class="shp-admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Store / Business</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </section>
+
+      <!-- Panel 6: Clothing Categories -->
+      <section class="shp-admin-panel" id="panel-categories">
+        <div class="shp-admin-head">
+          <h2>Clothing Categories</h2>
+          <button onclick="promptNewCategory()" class="shp-primary-btn" style="padding:8px 16px; font-size:13px;">+ Add Category</button>
+        </div>
+        <div id="categories-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;"></div>
+      </section>
+
+      <!-- Panel 7: Promo Codes -->
+      <section class="shp-admin-panel" id="panel-promos">
+        <div class="shp-admin-head">
+          <h2>Promotions & Discount Codes</h2>
+          <button onclick="promptNewPromo()" class="shp-primary-btn" style="padding:8px 16px; font-size:13px;">+ Create Promo</button>
+        </div>
+        <div id="promos-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px;"></div>
+      </section>
+
+      <!-- Panel 8: Seller Payouts -->
+      <section class="shp-admin-panel" id="panel-payouts">
+        <div class="shp-admin-head">
+          <h2>Seller Escrow & Payout Releases</h2>
+        </div>
+        <div id="payouts-list"></div>
+      </section>
+
+      <!-- Panel 9: Support & Disputes -->
+      <section class="shp-admin-panel" id="panel-disputes">
+        <div class="shp-admin-head">
+          <h2>Disputes & Buyer-Seller Mediation</h2>
+        </div>
+        <div id="disputes-list"></div>
+      </section>
+
+      <!-- Panel 10: Activity Log -->
+      <section class="shp-admin-panel" id="panel-audit">
+        <div class="shp-admin-head">
+          <h2>Admin Activity Log & Audit Feed</h2>
+        </div>
+        <div id="audit-logs-list" style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 20px;"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Tabbar Navigation -->
+  <nav class="shp-tabbar">
+    <a href="javascript:void(0)" class="shp-tab active" data-tab="overview" onclick="switchTab('overview')">
+      <span class="tab-icon">📊</span>Overview
+    </a>
+    <a href="javascript:void(0)" class="shp-tab" data-tab="sellers" onclick="switchTab('sellers')">
+      <span class="tab-icon">🏢</span>Sellers
+    </a>
+    <a href="javascript:void(0)" class="shp-tab" data-tab="orders" onclick="switchTab('orders')">
+      <span class="tab-icon">📦</span>Orders
+    </a>
+    <a href="javascript:void(0)" class="shp-tab" data-tab="users" onclick="switchTab('users')">
+      <span class="tab-icon">👥</span>Users
+    </a>
+  </nav>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../public/js/dashboard.js"></script>
+  <script src="../public/js/admin.js"></script>
+</body>
+
+</html>

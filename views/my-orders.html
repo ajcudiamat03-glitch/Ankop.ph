@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — Ankop</title>
+  <meta name="description" content="View and track your order history and shipments on Ankop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/style.css">
+  <link rel="stylesheet" href="../public/css/dashboard.css">
+  <style>
+    .ord-main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .ord-header-card {
+      background: var(--surface-dark);
+      color: var(--bg);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .ord-header-copy h1 {
+      font-family: var(--font-display);
+      font-size: 24px;
+      margin: 0 0 6px;
+      color: #fff;
+    }
+
+    .ord-header-copy p {
+      font-size: 13.5px;
+      color: rgba(245, 241, 234, 0.75);
+      margin: 0;
+    }
+
+    .ord-summary-pills {
+      display: flex;
+      gap: 12px;
+    }
+
+    .ord-sum-pill {
+      background: rgba(245, 241, 234, 0.1);
+      border: 1px solid rgba(245, 241, 234, 0.2);
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      text-align: center;
+    }
+
+    .ord-sum-num {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--terracotta);
+    }
+
+    .ord-sum-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: rgba(245, 241, 234, 0.7);
+    }
+
+    .ord-filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      padding-bottom: 4px;
+    }
+
+    .ord-tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 8px 18px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .ord-tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .ord-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ord-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ord-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .ord-number {
+      font-family: var(--font-display);
+      font-size: 16px;
+    }
+
+    .ord-date {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .ord-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ord-item-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ord-item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .ord-item-details {
+      flex: 1;
+    }
+
+    .ord-item-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .ord-item-meta {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .ord-item-price {
+      font-family: var(--font-display);
+      font-size: 14px;
+    }
+
+    .ord-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .ord-total-val {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--terracotta);
+    }
+
+    .ord-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ord-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .ord-btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .ord-btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Topbar Header -->
+  <div class="shp-topbar">
+    <div class="shp-topbar-row">
+      <button class="shp-icon-btn" id="back-btn" title="Back to storefront" style="text-decoration:none;">&larr;</button>
+      <a href="dashboard.html" class="shp-logo" style="text-decoration:none;">ANKOP</a>
+      <div style="flex:1;"></div>
+      <a href="dashboard.html" class="shp-icon-btn" title="Home" style="text-decoration:none;">🏠</a>
+    </div>
+  </div>
+
+  <main class="ord-main">
+
+    <!-- Header Card -->
+    <div class="ord-header-card">
+      <div class="ord-header-copy">
+        <h1>Your Orders</h1>
+        <p>Track local shipments, view receipt details, and buy again.</p>
+      </div>
+      <div class="ord-summary-pills">
+        <div class="ord-sum-pill">
+          <div class="ord-sum-num" id="total-count">0</div>
+          <div class="ord-sum-lbl">Total</div>
+        </div>
+        <div class="ord-sum-pill">
+          <div class="ord-sum-num" id="active-count">0</div>
+          <div class="ord-sum-lbl">Active</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="ord-filter-bar" id="filter-bar">
+      <button class="ord-tab-btn active" data-status="all">All Orders</button>
+      <button class="ord-tab-btn" data-status="active">In Progress</button>
+      <button class="ord-tab-btn" data-status="delivered">Delivered</button>
+      <button class="ord-tab-btn" data-status="cancelled">Cancelled</button>
+    </div>
+
+    <!-- Orders Container -->
+    <div class="ord-list" id="orders-container">
+      <div class="shp-loading">Loading your order history…</div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="shp-tabbar">
+    <a href="dashboard.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">🏠</span>Home
+    </a>
+    <a href="cart.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">🛍️</span>Cart
+    </a>
+    <a href="my-orders.html" class="shp-tab active" style="text-decoration:none;">
+      <span class="tab-icon">📦</span>Orders
+    </a>
+    <a href="profile.html" class="shp-tab" style="text-decoration:none;">
+      <span class="tab-icon">👤</span>Profile
+    </a>
+  </nav>
+
+  <script src="../public/js/ankop-storage.js"></script>
+  <script src="../public/js/auth-guard.js"></script>
+  <script>
+    function peso(amount) {
+      return '₱' + Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+    }
+
+    let allOrders = [];
+    let currentFilter = 'all';
+
+    function fetchOrders() {
+      try {
+        const data = AnkopStorage.getMyOrders();
+        allOrders = data.ok && data.orders ? data.orders : [];
+      } catch (err) {
+        allOrders = [];
+      }
+      updateSummary();
+      renderOrders();
+    }
+
+    function updateSummary() {
+      document.getElementById('total-count').textContent = allOrders.length;
+      const activeCount = allOrders.filter(o => ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery'].includes((o.status || '').toLowerCase())).length;
+      document.getElementById('active-count').textContent = activeCount;
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('orders-container');
+      let filtered = allOrders;
+
+      if (currentFilter === 'active') {
+        filtered = allOrders.filter(o => ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery'].includes((o.status || '').toLowerCase()));
+      } else if (currentFilter === 'delivered') {
+        filtered = allOrders.filter(o => (o.status || '').toLowerCase() === 'delivered');
+      } else if (currentFilter === 'cancelled') {
+        filtered = allOrders.filter(o => (o.status || '').toLowerCase() === 'cancelled');
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="shp-empty">
+            <div style="font-size:3.5rem; margin-bottom:12px;">📦</div>
+            <h3>No orders found</h3>
+            <p>You don't have any orders under this tab right now.</p>
+            <a href="dashboard.html" class="shp-primary-btn" style="max-width:220px; margin:16px auto 0;">Explore Ankop Drops ➔</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(order => {
+        const status = (order.status || 'placed').toLowerCase();
+        const dateStr = new Date(order.created_at || Date.now()).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+
+        const items = order.items || [
+          { title: 'Local Ankop Find', variant: 'Standard', qty: 1, unit_price: order.total || 0, image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200' }
+        ];
+
+        const itemsHtml = items.map(item => `
+          <div class="ord-item-row">
+            <div class="ord-item-thumb" style="background-image: url('${item.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200'}')"></div>
+            <div class="ord-item-details">
+              <div class="ord-item-title">${item.title}</div>
+              <div class="ord-item-meta">${item.variant ? item.variant + ' • ' : ''}Qty: ${item.qty || 1}</div>
+            </div>
+            <div class="ord-item-price">${peso((item.unit_price || 0) * (item.qty || 1))}</div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="ord-card">
+            <div class="ord-card-head">
+              <div>
+                <div class="ord-number">${order.order_number || ('#ANK-' + order.id)}</div>
+                <div class="ord-date">Placed on ${dateStr}</div>
+              </div>
+              <span class="shp-order-badge ${status}">${status}</span>
+            </div>
+
+            <div class="ord-items">
+              ${itemsHtml}
+            </div>
+
+            <div class="ord-card-foot">
+              <div>
+                <span style="font-size:12px; color:var(--ink-soft);">Total Amount: </span>
+                <span class="ord-total-val">${peso(order.total)}</span>
+              </div>
+              <div class="ord-actions">
+                <a href="order-tracking.html?id=${order.id}" class="ord-btn ord-btn-secondary">Track Order</a>
+                ${(status === 'delivered' || status === 'completed') && !order.reviewed ? `
+                  <button type="button" class="ord-btn ord-btn-secondary" style="color:var(--star); border-color:var(--star);" onclick="promptReviewModal(${order.id}, ${firstItem.id || 1}, '${(firstItem.title || 'Apparel Item').replace(/'/g, "\\'")}')">⭐ Write a Review</button>
+                ` : ''}
+                <a href="dashboard.html" class="ord-btn ord-btn-primary">Buy Again</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.promptReviewModal = async function (orderId, productId, title) {
+      const { value: formValues } = await Swal.fire({
+        title: '⭐ Rate & Review Your Purchase',
+        html: `
+          <div style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--ink);">${title}</div>
+          <div style="margin-bottom:14px;">
+            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Star Rating (1 to 5 Stars):</label>
+            <select id="swal-rating" class="swal2-select" style="margin:0 auto; width:100%;">
+              <option value="5">★★★★★ 5 Stars — Excellent Quality</option>
+              <option value="4">★★★★☆ 4 Stars — Very Good</option>
+              <option value="3">★★★☆☆ 3 Stars — Average</option>
+              <option value="2">★★☆☆☆ 2 Stars — Below Expectations</option>
+              <option value="1">★☆☆☆☆ 1 Star — Poor</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">Your Review:</label>
+            <textarea id="swal-comment" class="swal2-textarea" placeholder="Tell other PH apparel buyers about the fit, fabric GSM weight, stitching quality, or sizing..." style="margin:0 auto; width:100%; height:90px;"></textarea>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Submit Review ⭐',
+        confirmButtonColor: '#D96B43',
+        cancelButtonColor: '#1C1912',
+        preConfirm: () => {
+          return [
+            document.getElementById('swal-rating').value,
+            document.getElementById('swal-comment').value
+          ];
+        }
+      });
+
+      if (formValues) {
+        const [rating, comment] = formValues;
+        const res = AnkopStorage.submitReview(orderId, productId, rating, comment);
+        if (res.ok) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Review Published! 🎉',
+            text: 'Thank you for supporting local Philippine clothing brands.',
+            toast: true,
+            position: 'top-end',
+            timer: 2200,
+            showConfirmButton: false
+          });
+          fetchOrders();
+        }
+      }
+    };
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      window.location.href = 'dashboard.html';
+    });
+
+    document.getElementById('filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.ord-tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.ord-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.status;
+      renderOrders();
+    });
+
+    fetchOrders();
+  </script>
+
+</body>
+
+</html>
